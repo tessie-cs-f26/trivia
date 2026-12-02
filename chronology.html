@@ -92,6 +92,20 @@ footer{margin-top:1.8rem; padding-top:.8rem; border-top:1px solid var(--line); c
 .plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
 @keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
 @media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.cb-start{margin-top:1.2rem}
 </style>
 </head>
 <body>
@@ -123,6 +137,7 @@ footer{margin-top:1.8rem; padding-top:.8rem; border-top:1px solid var(--line); c
 
   <section id="readyView" class="center">
     <button type="button" class="primary" id="startBtn">Start</button>
+    <div class="cb-start" id="cbStart" hidden></div>
   </section>
 
   <section id="playView" hidden>
@@ -561,6 +576,20 @@ function plusOne(text, el){
 
   // ----- Class leaderboard (shared online, via the Google Sheet in scores-config.js) -----
   var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  // Class leaderboard (top 5) on the start screen
+  function startBoard(){
+    var box = document.getElementById("cbStart"); if (!box || !SCORE_URL) return;
+    var me = ""; try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: "chronology", setting: "all:25"}).then(function(d){
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      box.innerHTML = "<h3>Class top 5</h3>" + (d.top.length ? "<ol>" + d.top.slice(0, 5).map(function(r){
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + esc(r.name) + "</span><span class=\"s\">" + esc(r.score) + " / 25</span></li>";
+      }).join("") + "</ol>" : "<p class=\"note\">No class scores yet. Be the first!</p>");
+    }).catch(function(){ box.hidden = true; });
+  }
+  setTimeout(startBoard, 0); // after SCORE_URL is set below
   function cbCall(params){
     var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
     return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
