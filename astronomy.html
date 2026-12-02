@@ -236,10 +236,10 @@ footer p{margin:.25rem 0}
   <details class="rules">
     <summary>How it works</summary>
     <ul>
-      <li>Like a quiz bowl tossup: three clues appear word by word, from hard to medium to a final giveaway. Pick from six choices whenever you know it.</li>
+      <li>Like a quiz bowl tossup: three clues appear word by word, from hard to medium to a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
       <li>Each object has several clues at each level, so the same object can come with different clues next time.</li>
       <li>53 objects: 8 planets, 5 dwarf planets, 10 moons, 7 stars, 2 galaxies, 5 constellations, 5 comets and asteroids, and 11 missions.</li>
-      <li>Each round is a race of 10 questions: the most right answers wins, and ties go to the faster time.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
     </ul>
   </details>
 
@@ -322,15 +322,19 @@ var AstroGen = (function(){
     var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
     var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
     var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
-    var segs = [pick(w[2]), pick(w[3]), pick(w[4])], html = "";
+    var segs = [pick(w[2]), pick(w[3]), "For 10 points: " + pick(w[4])], html = "";
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
     segs.forEach(function(seg, si){
       seg.split(/\s+/).forEach(function(word, wi){
-        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
       });
     });
     return { id: name, probH: esc(name), ansH: esc(name),
       bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
-      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(segs[2]) };
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(segs[2].replace("For 10 points: ", "")) };
   }
   return { make: make };
 })();
@@ -379,9 +383,10 @@ var AstroGen = (function(){
   }
 
   var QN = 10, startedAt = 0;
-  function lbKey(){ return "astronomy:race"; }
-  function lbLabel(){ return "10-question race"; }
-  function score(){ return dur ? 2 * correct - attempted : correct; }
+  function lbKey(){ return "astronomy:points"; }
+  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
   // Race scoring: the most right answers wins; ties go to the faster time.
   function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
   function timeScore(){ return rawSecs(); }
@@ -391,10 +396,10 @@ var AstroGen = (function(){
   function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
-  function lbCmp(x, y){ return ((y.c || 0) - (x.c || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
   function lbQualifies(s, a){
     var l = lbGet();
-    return l.length < 10 || lbCmp({s: s, c: correct, t: Date.now()}, l[l.length - 1]) < 0;
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
   }
   function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
   // ----- Class leaderboard (top 5) on the start screen -----
@@ -402,7 +407,7 @@ var AstroGen = (function(){
   function startBoard(){
     var box = document.getElementById("cbStart");
     if (!box) return;
-    var setting = "time-all:" + QN;
+    var setting = "pts-all:" + QN;
     if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
     var my = ++startReq, race = /^time-/.test(setting), me = "";
     try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
@@ -412,7 +417,7 @@ var AstroGen = (function(){
       box.hidden = false;
       if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
       box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
-        var sc = race ? (r.right == null ? "" : r.right + "/" + QN + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0") : r.score + " pts";
+        var sc = (r.score * 5) + " pts";
         var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
         return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
       }).join("") + "</ol>";
@@ -425,7 +430,7 @@ var AstroGen = (function(){
     if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
     else {
       h += "<ol>" + l.map(function(r, i){
-        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.c || 0) + "/" + QN + " <small>in " + fmtTime(r.s) + "</small></span></li>";
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
       }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
     }
     box.innerHTML = h;
@@ -469,7 +474,7 @@ var AstroGen = (function(){
     var box = els.classBoard;
     if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
-    var setting = "time-all:" + QN, round = {score: timeScore(), right: correct, wrong: attempted - correct}, posted = false;
+    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
     box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
       (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
         "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
@@ -490,7 +495,7 @@ var AstroGen = (function(){
       if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
       if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
       list.innerHTML = "<ol>" + top.map(function(r){
-        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.right == null ? "" : r.right + "/" + QN + " ") + "<small>in " + fmtTime(r.score) + "</small></span></li>";
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
       }).join("") + "</ol>";
     }
     cbCall({action: "top", game: GAME_ID, setting: setting})
@@ -527,8 +532,8 @@ var AstroGen = (function(){
     title.textContent = "Done!";
     var miss = attempted - correct, ts = timeScore();
     els.best.className = "";
-    els.best.textContent = correct + " of " + QN + " right in " + fmtTime(ts) + ".";
-    var entry = {s: ts, c: correct, a: attempted, t: Date.now()};
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
     if (lbQualifies(ts, attempted)){
       var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
       lbSet(l);
@@ -567,7 +572,7 @@ var AstroGen = (function(){
   function reset(){
     cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
     state = "ready"; cur = null; done = []; locked = false; overAt = 0;
-    correct = 0; attempted = 0; misses = new Map(); roundLog = [];
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
     updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
   }
 
@@ -624,11 +629,14 @@ var AstroGen = (function(){
   function choose(i){
     if (state !== "playing" || locked || i < 0 || i > 5) return;
     locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
     revealAll();
-    var ok = i === cur.answer;
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
     roundLog.push({p: cur, ok: ok, pick: i});
     attempted++;
-    if (ok){ correct++; plusOne(); }
+    if (ok){ correct++; plusOne("+" + gain); }
     else {
       var m = misses.get(cur.id) || {p: cur, n: 0};
       m.n++; misses.set(cur.id, m);
@@ -661,8 +669,8 @@ var AstroGen = (function(){
     state = "over"; overAt = overAt || performance.now();
     renderRecap();
     cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
-    els.fRight.textContent = correct + "/" + QN;
-    els.fTried.textContent = tally();
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
     afterRound();
     var list = Array.from(misses.values()).slice(0, 12);
     els.missList.innerHTML = list.map(function(m){
