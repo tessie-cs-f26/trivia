@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.choice .math{font-style:normal}
+.prob .mq-q{font-size:clamp(1.25rem, 5vw, 1.6rem); font-weight:600; line-height:1.35; margin-top:.2rem}
+.clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
+.clue .w{visibility:hidden}
+.clue .w.on{visibility:visible}
+.clue .slash{color:var(--muted); font-weight:700}
+.seg-btns{flex-wrap:wrap}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.recap{margin:1rem auto 0; max-width:34rem; text-align:left}
+.recap h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.recap-list{margin:0; padding:0 0 0 1.6rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field)}
+.recap-list li{padding:.35rem .6rem .35rem .2rem; border-top:1px solid var(--line); font-size:.92rem; line-height:1.4}
+.recap-list li:first-child{border-top:0}
+.rc-q{color:var(--muted)}
+.rc-ok{color:var(--good); font-weight:700}
+.rc-bad{color:var(--bad); font-weight:700}
+.rc-fix{color:var(--good); font-weight:700}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">🧬</div>
+    <div>
+      <h1>Life Science</h1>
+      <p class="sub">Middle school biology: cells and organelles, body systems, anatomy, genetics, ecology, plants, and classification and evolution.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>154 questions across seven topics: cells (25), body systems (34), anatomy (30), genetics (16), ecology (18), plants (12), and classification and evolution (19).</li>
+      <li>Every round mixes questions from all seven topics.</li>
+      <li>Each round is a race of 10 questions with four choices: the most right answers wins, and ties go to the faster time.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small><span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Works to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var BioGen = (function(){
+  var QS = [["cells", "Which organelle is the control center of the cell and holds its DNA?", "Nucleus", ["Mitochondrion", "Ribosome", "Vacuole"]], ["cells", "Which organelle releases energy from food through cellular respiration?", "Mitochondrion", ["Chloroplast", "Golgi apparatus", "Lysosome"]], ["cells", "Which organelle carries out photosynthesis?", "Chloroplast", ["Mitochondrion", "Nucleus", "Cell membrane"]], ["cells", "Which structure controls what enters and leaves the cell?", "Cell membrane", ["Cell wall", "Nucleus", "Cytoplasm"]], ["cells", "Which rigid outer layer supports plant cells but is missing in animal cells?", "Cell wall", ["Cell membrane", "Cytoplasm", "Nuclear envelope"]], ["cells", "Which small structures build proteins?", "Ribosomes", ["Lysosomes", "Vacuoles", "Centrioles"]], ["cells", "Which organelle packages and ships proteins, like a cell’s post office?", "Golgi apparatus", ["Endoplasmic reticulum", "Ribosome", "Vacuole"]], ["cells", "Which network of membranes moves materials through the cell? Its “rough” kind is dotted with ribosomes.", "Endoplasmic reticulum", ["Golgi apparatus", "Cytoskeleton", "Nucleolus"]], ["cells", "Which organelle stores water and is especially large in plant cells?", "Vacuole", ["Lysosome", "Ribosome", "Chloroplast"]], ["cells", "Which organelle uses enzymes to break down wastes and worn-out cell parts?", "Lysosome", ["Vacuole", "Ribosome", "Golgi apparatus"]], ["cells", "What is the jelly-like fluid that fills the cell around the organelles?", "Cytoplasm", ["Nucleoplasm", "Plasma", "Cytoskeleton"]], ["cells", "Which structure inside the nucleus makes ribosomes?", "Nucleolus", ["Chromosome", "Centriole", "Vacuole"]], ["cells", "Which green pigment in chloroplasts captures light energy?", "Chlorophyll", ["Hemoglobin", "Melanin", "Keratin"]], ["cells", "Which kind of cell has no nucleus, like a bacterium?", "Prokaryotic cell", ["Eukaryotic cell", "Plant cell", "Animal cell"]], ["cells", "Plant and animal cells, which have a nucleus, are called…", "Eukaryotic cells", ["Prokaryotic cells", "Bacterial cells", "Viral cells"]], ["cells", "Which three organelles does a plant cell have that an animal cell lacks (or has only small versions of)?", "Cell wall, chloroplasts and a large central vacuole", ["Nucleus, ribosomes and mitochondria", "Cell membrane, cytoplasm and lysosomes", "Golgi apparatus, ER and nucleolus"]], ["cells", "What does the cell theory say all living things are made of?", "Cells", ["Atoms only", "Tissues", "Organs"]], ["cells", "Which scientist first described “cells,” looking at cork through a microscope in 1665?", "Robert Hooke", ["Anton van Leeuwenhoek", "Louis Pasteur", "Gregor Mendel"]], ["cells", "What is the correct order of organization in a multicellular organism, from smallest to largest?", "Cell, tissue, organ, organ system, organism", ["Tissue, cell, organ, organism, organ system", "Cell, organ, tissue, organ system, organism", "Organ, tissue, cell, organism, organ system"]], ["cells", "What is the movement of water across a cell membrane called?", "Osmosis", ["Diffusion", "Respiration", "Mitosis"]], ["cells", "The movement of particles from an area of high concentration to low concentration is called…", "Diffusion", ["Osmosis", "Active transport", "Photosynthesis"]], ["cells", "Which process divides a body cell into two identical cells?", "Mitosis", ["Meiosis", "Fertilization", "Osmosis"]], ["cells", "Which process makes sex cells (eggs and sperm) with half the usual number of chromosomes?", "Meiosis", ["Mitosis", "Binary fission", "Budding"]], ["cells", "Which equation sums up cellular respiration?", "Glucose + oxygen → carbon dioxide + water + energy", ["Carbon dioxide + water → glucose + oxygen", "Glucose → oxygen + water", "Oxygen + water → glucose + carbon dioxide"]], ["cells", "What is the main energy-carrying molecule that cells make during respiration?", "ATP", ["DNA", "RNA", "Glucose"]], ["systems", "Which body system carries blood through the body?", "Circulatory system", ["Respiratory system", "Digestive system", "Nervous system"]], ["systems", "Which body system brings oxygen into the body and removes carbon dioxide?", "Respiratory system", ["Circulatory system", "Excretory system", "Endocrine system"]], ["systems", "Which body system breaks food down into nutrients the body can absorb?", "Digestive system", ["Excretory system", "Endocrine system", "Immune system"]], ["systems", "Which body system sends electrical signals through the brain, spinal cord and nerves?", "Nervous system", ["Endocrine system", "Muscular system", "Skeletal system"]], ["systems", "Which body system uses hormones to send chemical messages?", "Endocrine system", ["Nervous system", "Circulatory system", "Lymphatic system"]], ["systems", "Which body system fights germs, using white blood cells?", "Immune system", ["Digestive system", "Endocrine system", "Skeletal system"]], ["systems", "Which body system supports the body, protects organs and makes blood cells?", "Skeletal system", ["Muscular system", "Integumentary system", "Circulatory system"]], ["systems", "Which body system includes the skin, hair and nails?", "Integumentary system", ["Skeletal system", "Excretory system", "Muscular system"]], ["systems", "Which body system removes liquid wastes, using the kidneys and bladder?", "Excretory (urinary) system", ["Digestive system", "Respiratory system", "Endocrine system"]], ["systems", "Which body system works with bones to move the body?", "Muscular system", ["Nervous system", "Integumentary system", "Endocrine system"]], ["systems", "Which body system produces offspring?", "Reproductive system", ["Endocrine system", "Excretory system", "Immune system"]], ["systems", "Which two systems work together most directly to deliver oxygen to body cells?", "Respiratory and circulatory", ["Digestive and excretory", "Nervous and muscular", "Skeletal and endocrine"]], ["systems", "Keeping a stable internal environment, like a steady body temperature, is called…", "Homeostasis", ["Metabolism", "Respiration", "Adaptation"]], ["systems", "Sweating when you’re hot is an example of which process?", "Homeostasis", ["Digestion", "Reproduction", "Photosynthesis"]], ["systems", "Which kind of blood vessel carries blood away from the heart?", "Arteries", ["Veins", "Capillaries", "Lymph vessels"]], ["systems", "Which kind of blood vessel carries blood back to the heart?", "Veins", ["Arteries", "Capillaries", "Bronchi"]], ["systems", "Which tiny blood vessels connect arteries and veins and let gases pass in and out of cells?", "Capillaries", ["Alveoli", "Villi", "Neurons"]], ["systems", "Which blood cells carry oxygen?", "Red blood cells", ["White blood cells", "Platelets", "Plasma"]], ["systems", "Which part of the blood helps it clot when you get a cut?", "Platelets", ["Red blood cells", "White blood cells", "Plasma"]], ["systems", "What is the liquid part of blood called?", "Plasma", ["Lymph", "Bile", "Saliva"]], ["systems", "Which tiny air sacs in the lungs exchange oxygen and carbon dioxide with the blood?", "Alveoli", ["Bronchi", "Villi", "Capillaries"]], ["systems", "Which dome-shaped muscle below the lungs helps you breathe?", "Diaphragm", ["Larynx", "Trachea", "Esophagus"]], ["systems", "Where does most absorption of nutrients into the blood happen?", "Small intestine", ["Stomach", "Large intestine", "Esophagus"]], ["systems", "Which tiny finger-like bumps line the small intestine and increase its surface area?", "Villi", ["Alveoli", "Cilia", "Nephrons"]], ["systems", "What is the main job of the large intestine?", "Absorbing water", ["Digesting protein", "Making bile", "Absorbing oxygen"]], ["systems", "Which muscular tube carries food from the mouth to the stomach?", "Esophagus", ["Trachea", "Larynx", "Small intestine"]], ["systems", "The wave-like muscle contractions that push food through the digestive tract are called…", "Peristalsis", ["Osmosis", "Respiration", "Circulation"]], ["systems", "What is a nerve cell called?", "Neuron", ["Nephron", "Alveolus", "Villus"]], ["systems", "A quick automatic response, like pulling your hand off a hot stove, is called a…", "Reflex", ["Hormone", "Habit", "Instinct"]], ["systems", "What do white blood cells make that mark germs for destruction?", "Antibodies", ["Hormones", "Enzymes", "Platelets"]], ["systems", "Which gland, sometimes called the “master gland,” controls many other glands?", "Pituitary gland", ["Thyroid gland", "Adrenal gland", "Pancreas"]], ["systems", "Which organ makes insulin, the hormone that controls blood sugar?", "Pancreas", ["Liver", "Thyroid", "Kidney"]], ["systems", "Which glands make adrenaline, the “fight or flight” hormone?", "Adrenal glands", ["Thyroid gland", "Pituitary gland", "Salivary glands"]], ["systems", "Which tiny filtering units make up the kidneys?", "Nephrons", ["Neurons", "Alveoli", "Villi"]], ["anatomy", "How many chambers does the human heart have?", "4", ["2", "3", "6"]], ["anatomy", "Which heart chamber pumps blood out to the whole body?", "Left ventricle", ["Right ventricle", "Left atrium", "Right atrium"]], ["anatomy", "Which upper heart chambers receive blood coming into the heart?", "Atria", ["Ventricles", "Valves", "Arteries"]], ["anatomy", "What is the largest organ of the human body?", "Skin", ["Liver", "Brain", "Small intestine"]], ["anatomy", "What is the largest internal organ, which makes bile?", "Liver", ["Stomach", "Pancreas", "Lungs"]], ["anatomy", "Which small organ stores bile?", "Gallbladder", ["Pancreas", "Spleen", "Appendix"]], ["anatomy", "What is the longest bone in the human body?", "Femur", ["Tibia", "Humerus", "Spine"]], ["anatomy", "About how many bones does an adult human have?", "206", ["106", "306", "412"]], ["anatomy", "Which bone protects the brain?", "Skull (cranium)", ["Sternum", "Pelvis", "Scapula"]], ["anatomy", "What is the common name for the clavicle?", "Collarbone", ["Shoulder blade", "Kneecap", "Breastbone"]], ["anatomy", "What is the common name for the patella?", "Kneecap", ["Shinbone", "Collarbone", "Heel bone"]], ["anatomy", "What is the common name for the sternum?", "Breastbone", ["Collarbone", "Tailbone", "Shoulder blade"]], ["anatomy", "Which tough bands connect muscle to bone?", "Tendons", ["Ligaments", "Cartilage", "Nerves"]], ["anatomy", "Which tough bands connect bone to bone at a joint?", "Ligaments", ["Tendons", "Cartilage", "Muscles"]], ["anatomy", "Which smooth, flexible tissue covers the ends of bones and shapes your nose and ears?", "Cartilage", ["Marrow", "Enamel", "Ligament"]], ["anatomy", "Where in bones are blood cells made?", "Bone marrow", ["Cartilage", "Periosteum", "Joints"]], ["anatomy", "Which kind of muscle is found only in the heart?", "Cardiac muscle", ["Smooth muscle", "Skeletal muscle", "Voluntary muscle"]], ["anatomy", "Which kind of muscle lines the stomach and blood vessels and works without you thinking about it?", "Smooth muscle", ["Skeletal muscle", "Cardiac muscle", "Voluntary muscle"]], ["anatomy", "What kind of joint are the shoulder and hip?", "Ball-and-socket joints", ["Hinge joints", "Pivot joints", "Fixed joints"]], ["anatomy", "What kind of joint are the elbow and knee?", "Hinge joints", ["Ball-and-socket joints", "Pivot joints", "Gliding joints"]], ["anatomy", "Which part of the brain controls balance and coordination?", "Cerebellum", ["Cerebrum", "Brain stem", "Spinal cord"]], ["anatomy", "Which largest part of the brain handles thinking, memory and the senses?", "Cerebrum", ["Cerebellum", "Brain stem", "Medulla"]], ["anatomy", "Which part of the brain controls breathing and heartbeat?", "Brain stem", ["Cerebrum", "Cerebellum", "Pituitary"]], ["anatomy", "The windpipe is also called the…", "Trachea", ["Esophagus", "Larynx", "Bronchus"]], ["anatomy", "The voice box is also called the…", "Larynx", ["Pharynx", "Trachea", "Epiglottis"]], ["anatomy", "Which flap of tissue keeps food from going down the windpipe?", "Epiglottis", ["Uvula", "Larynx", "Diaphragm"]], ["anatomy", "Which colored part of the eye controls how much light enters?", "Iris", ["Retina", "Cornea", "Lens"]], ["anatomy", "Which layer at the back of the eye has light-sensing cells?", "Retina", ["Iris", "Cornea", "Pupil"]], ["anatomy", "Which part of the ear sends sound signals to the brain, and is shaped like a snail shell?", "Cochlea", ["Eardrum", "Ear canal", "Stirrup"]], ["anatomy", "What is the hardest substance in the human body?", "Tooth enamel", ["Bone", "Cartilage", "Fingernail"]], ["genetics", "What molecule carries genetic information?", "DNA", ["ATP", "Glucose", "Protein"]], ["genetics", "What is the shape of a DNA molecule?", "Double helix", ["Single strand", "Triple helix", "Ring"]], ["genetics", "Which scientist, a monk who studied pea plants, is called the father of genetics?", "Gregor Mendel", ["Charles Darwin", "Louis Pasteur", "Robert Hooke"]], ["genetics", "What is a section of DNA that codes for a trait called?", "Gene", ["Allele", "Chromosome", "Cell"]], ["genetics", "What are different forms of the same gene called?", "Alleles", ["Chromosomes", "Traits", "Phenotypes"]], ["genetics", "How many chromosomes are in most human body cells?", "46", ["23", "44", "48"]], ["genetics", "How many chromosomes are in a human egg or sperm cell?", "23", ["46", "12", "92"]], ["genetics", "An organism’s genetic makeup, like Bb, is its…", "Genotype", ["Phenotype", "Allele", "Pedigree"]], ["genetics", "An organism’s physical traits, like brown eyes, are its…", "Phenotype", ["Genotype", "Allele", "Chromosome"]], ["genetics", "An allele that shows up whenever it is present is…", "Dominant", ["Recessive", "Codominant", "Mutant"]], ["genetics", "An organism with two identical alleles, like BB or bb, is…", "Homozygous", ["Heterozygous", "Hybrid", "Recessive"]], ["genetics", "An organism with two different alleles, like Bb, is…", "Heterozygous", ["Homozygous", "Purebred", "Dominant"]], ["genetics", "Which chart is used to predict the possible genotypes of offspring?", "Punnett square", ["Pedigree", "Food web", "Dichotomous key"]], ["genetics", "If two Bb parents have offspring, what fraction would you expect to be bb?", "1/4", ["1/2", "3/4", "None"]], ["genetics", "A permanent change in an organism’s DNA is called a…", "Mutation", ["Adaptation", "Variation", "Trait"]], ["genetics", "Which reproduction needs only one parent and makes identical offspring?", "Asexual reproduction", ["Sexual reproduction", "Fertilization", "Pollination"]], ["ecology", "Organisms that make their own food, like plants, are called…", "Producers", ["Consumers", "Decomposers", "Predators"]], ["ecology", "Organisms that break down dead things and return nutrients to the soil are called…", "Decomposers", ["Producers", "Herbivores", "Carnivores"]], ["ecology", "An animal that eats only plants is a…", "Herbivore", ["Carnivore", "Omnivore", "Decomposer"]], ["ecology", "An animal that eats both plants and animals is an…", "Omnivore", ["Herbivore", "Carnivore", "Producer"]], ["ecology", "In a food chain, what do the arrows show?", "The direction energy flows", ["Who is bigger", "Where animals live", "Which animal is faster"]], ["ecology", "Many connected food chains in an ecosystem form a…", "Food web", ["Energy pyramid", "Population", "Biome"]], ["ecology", "About how much energy passes from one level of an energy pyramid to the next?", "About 10%", ["About 50%", "About 90%", "All of it"]], ["ecology", "What is the original source of energy for almost every ecosystem?", "The Sun", ["Soil", "Water", "Decomposers"]], ["ecology", "All the members of one species living in one area make up a…", "Population", ["Community", "Ecosystem", "Biome"]], ["ecology", "All the different populations living together in one area make up a…", "Community", ["Population", "Habitat", "Niche"]], ["ecology", "A community plus its nonliving surroundings, like water, soil and air, is an…", "Ecosystem", ["Population", "Organism", "Habitat"]], ["ecology", "Living parts of an ecosystem are called…", "Biotic factors", ["Abiotic factors", "Limiting factors", "Producers"]], ["ecology", "Nonliving parts of an ecosystem, like sunlight and temperature, are called…", "Abiotic factors", ["Biotic factors", "Consumers", "Communities"]], ["ecology", "A relationship where both species benefit, like bees and flowers, is…", "Mutualism", ["Parasitism", "Commensalism", "Competition"]], ["ecology", "A relationship where one species benefits and the other is harmed, like a tick on a dog, is…", "Parasitism", ["Mutualism", "Commensalism", "Predation"]], ["ecology", "A relationship where one species benefits and the other is not affected is…", "Commensalism", ["Mutualism", "Parasitism", "Competition"]], ["ecology", "The largest population an environment can support is its…", "Carrying capacity", ["Biodiversity", "Limiting factor", "Niche"]], ["ecology", "A large region with a typical climate and living things, like tundra or desert, is a…", "Biome", ["Habitat", "Population", "Niche"]], ["plants", "What do plants make during photosynthesis?", "Glucose and oxygen", ["Carbon dioxide and water", "Protein and fat", "Nitrogen and water"]], ["plants", "Which gas do plants take in for photosynthesis?", "Carbon dioxide", ["Oxygen", "Nitrogen", "Hydrogen"]], ["plants", "Through which tiny openings on leaves do gases enter and leave?", "Stomata", ["Xylem", "Roots", "Sepals"]], ["plants", "Which plant tissue carries water up from the roots?", "Xylem", ["Phloem", "Stomata", "Cuticle"]], ["plants", "Which plant tissue carries sugars made in the leaves to the rest of the plant?", "Phloem", ["Xylem", "Stomata", "Root hairs"]], ["plants", "The loss of water vapor through a plant’s leaves is called…", "Transpiration", ["Photosynthesis", "Germination", "Pollination"]], ["plants", "The transfer of pollen from a stamen to a pistil is called…", "Pollination", ["Germination", "Fertilization", "Transpiration"]], ["plants", "What is the male part of a flower, which makes pollen?", "Stamen", ["Pistil", "Sepal", "Ovary"]], ["plants", "What is the female part of a flower?", "Pistil", ["Stamen", "Anther", "Petal"]], ["plants", "A plant growing toward light is an example of…", "Phototropism", ["Gravitropism", "Photosynthesis", "Germination"]], ["plants", "Which plants reproduce with spores instead of seeds?", "Ferns and mosses", ["Pine trees", "Roses", "Grasses"]], ["plants", "When a seed begins to sprout, it is called…", "Germination", ["Pollination", "Fertilization", "Dormancy"]], ["evolution", "Which scientist developed the theory of evolution by natural selection?", "Charles Darwin", ["Gregor Mendel", "Carl Linnaeus", "Louis Pasteur"]], ["evolution", "Which islands did Darwin study, where finches had different beak shapes?", "Galápagos Islands", ["Hawaiian Islands", "Canary Islands", "Madagascar"]], ["evolution", "A trait that helps an organism survive in its environment is an…", "Adaptation", ["Mutation", "Extinction", "Allele"]], ["evolution", "The process where organisms better suited to their environment survive and reproduce more is…", "Natural selection", ["Artificial selection", "Asexual reproduction", "Homeostasis"]], ["evolution", "Breeding dogs or crops for traits people want is called…", "Artificial selection", ["Natural selection", "Mutation", "Adaptation"]], ["evolution", "The preserved remains or traces of ancient organisms are called…", "Fossils", ["Minerals", "Sediments", "Spores"]], ["evolution", "When the last member of a species dies, the species is…", "Extinct", ["Endangered", "Adapted", "Dormant"]], ["evolution", "Which scientist created the two-part naming system for species, like Homo sapiens?", "Carl Linnaeus", ["Charles Darwin", "Gregor Mendel", "Robert Hooke"]], ["evolution", "What is the two-part scientific naming system called?", "Binomial nomenclature", ["Dichotomous key", "Taxonomy chart", "Cladogram"]], ["evolution", "What are the two parts of a scientific name, like Homo sapiens?", "Genus and species", ["Kingdom and phylum", "Family and order", "Class and genus"]], ["evolution", "Which is the broadest classification level of these?", "Kingdom", ["Phylum", "Family", "Genus"]], ["evolution", "Which kingdom includes mushrooms, molds and yeasts?", "Fungi", ["Plants", "Protists", "Bacteria"]], ["evolution", "Amoebas and paramecia belong to which kingdom?", "Protists", ["Fungi", "Bacteria", "Animals"]], ["evolution", "Which tool uses a series of paired choices to identify an organism?", "Dichotomous key", ["Punnett square", "Food web", "Pedigree"]], ["evolution", "Animals with a backbone are called…", "Vertebrates", ["Invertebrates", "Arthropods", "Mollusks"]], ["evolution", "Which group of invertebrates has jointed legs and an exoskeleton, like insects and spiders?", "Arthropods", ["Mollusks", "Annelids", "Cnidarians"]], ["evolution", "Which group of vertebrates has feathers?", "Birds", ["Reptiles", "Amphibians", "Mammals"]], ["evolution", "Frogs, which live in water when young and on land as adults, are…", "Amphibians", ["Reptiles", "Fish", "Mammals"]], ["evolution", "Which vertebrates have hair and feed their young milk?", "Mammals", ["Birds", "Reptiles", "Amphibians"]]];   // [topic, question, answer, [3 wrong answers]]
+  var TOP = {"cells": "Cells", "systems": "Body systems", "anatomy": "Anatomy", "genetics": "Genetics", "ecology": "Ecology", "plants": "Plants", "evolution": "Classification & evolution"};
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  var decks = {};
+  function make(topic){
+    if (!decks[topic] || !decks[topic].length) decks[topic] = shuffle(QS.filter(function(q){ return topic === "mixed" || q[0] === topic; }));
+    var r = decks[topic].pop(), opts = shuffle([r[2]].concat(r[3]));
+    return { id: r[1], probH: esc(r[1]), ansH: esc(r[2]),
+      bigH: "<div class=\"ask\">" + esc(TOP[r[0]]) + "</div><div class=\"issue mq-q\">" + esc(r[1]) + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(r[2]), steps: "Answer: " + esc(r[2]) + "." };
+  }
+  return { make: make, count: QS.length };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
+
+  var level = "mixed", clueOrder = "hard", dur = 0, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+  var roundLog = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = BioGen.make(level); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "lifesci:race:" + level; }
+  function lbLabel(){ return ({mixed: "Mixed"}[level] || {"cells": "Cells", "systems": "Body systems", "anatomy": "Anatomy", "genetics": "Genetics", "ecology": "Ecology", "plants": "Plants", "evolution": "Classification & evolution"}[level]) + ", race to 10"; }
+  function score(){ return dur ? 2 * correct - attempted : correct; }
+  // Race scoring: the most right answers wins; ties go to the faster time.
+  function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
+  function timeScore(){ return rawSecs(); }
+  function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return ((y.c || 0) - (x.c || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    var l = lbGet();
+    return l.length < 10 || lbCmp({s: s, c: correct, t: Date.now()}, l[l.length - 1]) < 0;
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  function renderLB(box, hi){
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.c || 0) + "/" + QN + " <small>in " + fmtTime(r.s) + "</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "life-science";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  function nameChanger(msg, name){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button");
+      inp.value = name; inp.focus(); inp.select();
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){}
+        wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+        if (n) wrap.querySelector("b").textContent = n;
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = "time-" + level + ":" + QN, round = {score: timeScore(), right: correct, wrong: attempted - correct}, posted = false;
+    box.innerHTML = "<h3>Class top 10 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top) : null, cbMine);
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.right == null ? "" : r.right + "/" + QN + " ") + "<small>in " + fmtTime(r.score) + "</small></span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name);
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    title.textContent = "Done!";
+    var miss = attempted - correct, ts = timeScore();
+    els.best.className = "";
+    els.best.textContent = correct + " of " + QN + " right in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, a: attempted, t: Date.now()};
+    if (lbQualifies(ts, attempted)){
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent += rank === 0 ? " New personal best!" : " That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false; overAt = 0;
+    correct = 0; attempted = 0; misses = new Map(); roundLog = [];
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  // Words appear 5 per second, with a 1 second pause before each new clue (at each "/")
+  function startReveal(){
+    clearTimeout(revealTimer);
+    var items = els.prob.querySelectorAll(".clue .w"), shown = 0;
+    function next(){
+      if (shown >= items.length) return;
+      items[shown].classList.add("on"); shown++;
+      if (shown < items.length) revealTimer = setTimeout(next, items[shown].classList.contains("pause") ? 1000 : 200);
+    }
+    next();
+  }
+  function revealAll(){
+    clearTimeout(revealTimer);
+    els.prob.querySelectorAll(".clue .w").forEach(function(w){ w.classList.add("on"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    revealAll();
+    var ok = i === cur.answer;
+    roundLog.push({p: cur, ok: ok, pick: i});
+    attempted++;
+    if (ok){ correct++; plusOne(); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    var last = !dur && attempted >= QN;
+    if (last) overAt = performance.now(); // the race clock stops at the last answer
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (last){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, last ? 2000 : (ok ? 300 : 1200)); // pause 2 seconds on the last question so the result can be seen
+  }
+
+  function renderRecap(){
+    var box = document.getElementById("recap"); if (!box) return; // (no recap in trivia races)
+    box.innerHTML = "<h3>Your round</h3><ol class=\"recap-list\">" + roundLog.map(function(d){
+      return "<li>" + (d.ok ? "<span class=\"rc-ok\">✓ " + d.p.ansH + "</span>"
+        : "<span class=\"rc-bad\">✗ <s>" + d.p.optH[d.pick] + "</s></span> <span class=\"rc-fix\">" + d.p.ansH + "</span>") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function finish(){
+    state = "over"; overAt = overAt || performance.now();
+    renderRecap();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = correct + "/" + QN;
+    els.fTried.textContent = tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = true; // trivia races show only the leaderboards, no review list
+    els.clean.hidden = true;
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else if (setting === "order") clueOrder = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>
