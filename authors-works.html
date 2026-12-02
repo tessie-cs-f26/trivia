@@ -452,7 +452,7 @@ var LitGen = (function(){
     if (!SCORE_URL || !dur){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
     var setting = level + ":" + dur, round = {score: score(), right: correct, wrong: attempted - correct}, posted = false;
-    box.innerHTML = "<h3>Class top 10 · " + lbEsc(lbLabel()) + "</h3>" +
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
       (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
         "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
       "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
@@ -460,7 +460,7 @@ var LitGen = (function(){
     // Teacher scores are hidden by default; a button below the list shows them.
     var cbData = null, cbMine = null, cbAll = false;
     function cbRender(){
-      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top) : null, cbMine);
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
       if (cbData && cbData.teachers > 0){
         var p = document.createElement("p"); p.className = "cb-toggle";
         p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
