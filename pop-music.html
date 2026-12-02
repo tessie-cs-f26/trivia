@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pop Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
+.clue .w{visibility:hidden}
+.clue .w.on{visibility:visible}
+.clue .slash{color:var(--muted); font-weight:700}
+.seg-btns{flex-wrap:wrap}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.recap{margin:1rem auto 0; max-width:34rem; text-align:left}
+.recap h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.recap-list{margin:0; padding:0 0 0 1.6rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field)}
+.recap-list li{padding:.35rem .6rem .35rem .2rem; border-top:1px solid var(--line); font-size:.92rem; line-height:1.4}
+.recap-list li:first-child{border-top:0}
+.rc-q{color:var(--muted)}
+.rc-ok{color:var(--good); font-weight:700}
+.rc-bad{color:var(--bad); font-weight:700}
+.rc-fix{color:var(--good); font-weight:700}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.choice .math{font-style:normal}
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">🎤</div>
+    <div>
+      <h1>Pop Music</h1>
+      <p class="sub">Today’s Grammy winners and chart-toppers, from Sabrina Carpenter to Bad Bunny, plus classics from Elvis and the Beatles on. Clues appear hardest first: buzz in as soon as you know.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>Like a quiz bowl tossup: three clues appear word by word, from hard to medium to a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>Some artists have more than one clue at a level, so the same artist can come with different clues next time.</li>
+      <li>65 artists: 29 recent stars (Grammy winners and big albums from the last seven years) and 36 classics from the 1950s on. At least 6 of every 10 questions are about recent music.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small><span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Works to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var PopGen = (function(){
+  // [name, type, hard clues, medium clues, easy clues, (unused), recent?]; hard, medium, then the giveaway
+  var W = [["Elvis Presley", "man", ["He bought Graceland, his mansion in Memphis, in 1957.", "He was drafted into the U.S. Army in 1958 and served in Germany."], ["His hits include “Hound Dog,” “Jailhouse Rock” and “Heartbreak Hotel.”"], ["He is known as the King of Rock and Roll."], "", false], ["The Beatles", "band", ["Their last public performance was on the rooftop of their record company’s London office in 1969.", "Before they were famous, they played long sets in clubs in Hamburg, Germany."], ["Their album covers include crossing Abbey Road and Sgt. Pepper’s Lonely Hearts Club Band."], ["John, Paul, George and Ringo were this band from Liverpool."], "", false], ["The Rolling Stones", "band", ["Their guitarist Keith Richards co-wrote most of their songs with the lead singer."], ["Their logo is a pair of red lips with a tongue sticking out."], ["Mick Jagger is the lead singer of this British band behind “(I Can’t Get No) Satisfaction.”"], "", false], ["Michael Jackson", "man", ["He first became famous as the youngest member of a family group from Gary, Indiana."], ["He introduced the “moonwalk” dance on TV in 1983.", "His 1982 album Thriller is one of the best-selling albums of all time."], ["This singer of “Billie Jean” is called the King of Pop."], "", false], ["Madonna", "woman", ["She was born in Bay City, Michigan, and moved to New York to become a dancer."], ["Her hits include “Like a Prayer,” “Vogue” and “Material Girl.”"], ["She is called the Queen of Pop and is known by her first name only."], "", false], ["Prince", "man", ["For several years in the 1990s he changed his name to an unpronounceable symbol."], ["He came from Minneapolis and played nearly every instrument on many of his albums.", "He starred in the 1984 film Purple Rain."], ["This purple-loving star sang “When Doves Cry” and “1999.”"], "", false], ["Queen", "band", ["Their guitarist Brian May later earned a PhD in astrophysics."], ["Their 20-minute set at Live Aid in 1985 is often called the greatest live performance in rock history."], ["Freddie Mercury led this band behind “Bohemian Rhapsody” and “We Will Rock You.”"], "", false], ["Elton John", "man", ["He was born Reginald Dwight and began as a piano prodigy in England."], ["He rewrote one of his songs as a tribute at Princess Diana’s funeral in 1997.", "He wrote the songs for Disney’s The Lion King with Tim Rice."], ["This flamboyant British piano man sang “Rocket Man” and “Tiny Dancer.”"], "", false], ["Stevie Wonder", "man", ["Motown signed him at age 11 and billed him as a twelve-year-old genius."], ["Blind since shortly after birth, he plays the harmonica as well as keyboards."], ["He sang “Superstition” and “Isn’t She Lovely.”"], "", false], ["Aretha Franklin", "woman", ["She grew up singing gospel in her father’s church in Detroit."], ["In 1987 she became the first woman inducted into the Rock and Roll Hall of Fame."], ["Called the Queen of Soul, she sang “Respect.”"], "", false], ["Whitney Houston", "woman", ["Her mother Cissy and cousin Dionne Warwick were also singers."], ["She starred with Kevin Costner in the 1992 movie The Bodyguard.", "Her 1991 Super Bowl performance of the national anthem is famous."], ["She sang “I Will Always Love You” and “I Wanna Dance with Somebody.”"], "", false], ["Bob Dylan", "man", ["Born Robert Zimmerman in Minnesota, he shocked folk fans by playing an electric guitar at the 1965 Newport Folk Festival."], ["In 2016 he became the first musician to win the Nobel Prize in Literature."], ["This folk singer wrote “Blowin’ in the Wind” and “The Times They Are a-Changin’.”"], "", false], ["Beyoncé", "woman", ["She first became famous with the girl group Destiny’s Child.", "In 2023 she became the artist with the most Grammy wins in history."], ["Her country album Cowboy Carter won Album of the Year in 2025.", "Her albums include Lemonade and Renaissance, and her fans are called the BeyHive."], ["This Houston-born superstar is known by her first name and sang “Single Ladies.”"], "", true], ["Taylor Swift", "woman", ["She grew up on a Christmas tree farm in Pennsylvania before moving to Nashville as a teenager.", "In 2024 she became the first artist to win Album of the Year four times."], ["Her albums folklore and Midnights both won Album of the Year, in 2021 and 2024.", "Her Eras Tour became the highest-grossing concert tour of all time."], ["This singer of “Shake It Off” and “Love Story” calls her fans Swifties."], "", true], ["BTS", "band", ["Their name stands for a Korean phrase meaning “Bulletproof Boy Scouts.”"], ["In 2020 their song “Dynamite” was their first number-one hit in the United States.", "Their fans are called ARMY."], ["This seven-member group from South Korea is the most famous K-pop band in the world."], "", true], ["Billie Eilish", "woman", ["She records her songs with her older brother Finneas, starting in his bedroom."], ["In 2020, at 18, she won Album, Record and Song of the Year and Best New Artist in one night.", "She won Song of the Year in 2024, and again in 2026 for “Wildflower.”", "Her 2024 album is Hit Me Hard and Soft."], ["This singer of “Bad Guy” wrote “What Was I Made For?” for the Barbie movie."], "", true], ["Ed Sheeran", "man", ["He busked and played small clubs around England, sometimes sleeping on friends’ couches."], ["His albums are named after math symbols, such as + (Plus), × (Multiply) and ÷ (Divide)."], ["This red-haired British singer-songwriter sang “Shape of You” and “Perfect.”"], "", false], ["Adele", "woman", ["She grew up in Tottenham, London, and released her first album at 19."], ["Her albums are named after the age she was when she wrote them, like 21 and 25."], ["This British singer is known for “Rolling in the Deep” and “Hello.”"], "", false], ["Bruno Mars", "man", ["As a child in Hawaii, he performed as an Elvis impersonator."], ["He headlined the Super Bowl halftime show in 2014.", "His 2024 duet “APT.” with a member of Blackpink became a worldwide hit."], ["This singer of “Uptown Funk” and “Just the Way You Are” formed Silk Sonic with Anderson .Paak."], "", true], ["ABBA", "band", ["Their name is made from the first letters of the four members’ first names."], ["They won the Eurovision Song Contest in 1974 with “Waterloo.”"], ["This Swedish group’s songs became the musical Mamma Mia!"], "", false], ["Bob Marley", "man", ["He survived an assassination attempt in 1976, two days before a peace concert in Kingston."], ["His band was called the Wailers."], ["This Jamaican singer made reggae famous around the world with songs like “One Love.”"], "", false], ["Johnny Cash", "man", ["He recorded famous live albums at Folsom Prison and San Quentin."], ["He always dressed in black and was nicknamed the Man in Black."], ["This country legend sang “I Walk the Line” and “Ring of Fire.”"], "", false], ["Dolly Parton", "woman", ["She grew up in a one-room cabin in the Smoky Mountains of Tennessee, one of twelve children."], ["Her Imagination Library mails free books to young children.", "She has a theme park named Dollywood."], ["This country star wrote “Jolene” and “9 to 5.”"], "", false], ["Louis Armstrong", "man", ["He learned the cornet at a home for boys in New Orleans."], ["He was nicknamed Satchmo and helped invent the jazz solo."], ["This jazz trumpeter with a gravelly voice sang “What a Wonderful World.”"], "", false], ["Frank Sinatra", "man", ["Teenage fans called bobby-soxers screamed for him in the 1940s."], ["He was nicknamed Ol’ Blue Eyes and led a group called the Rat Pack."], ["This crooner sang “My Way” and “New York, New York.”"], "", false], ["Ray Charles", "man", ["He went blind at about age seven and learned music at a school for the deaf and blind in Florida."], ["He blended gospel with rhythm and blues and was nicknamed the Genius."], ["He sang “Georgia on My Mind” and “Hit the Road Jack.”"], "", false], ["Chuck Berry", "man", ["One of his songs was put on the Voyager Golden Record, sent into space in 1977."], ["He was famous for his “duckwalk” across the stage while playing guitar."], ["This rock and roll pioneer wrote “Johnny B. Goode.”"], "", false], ["Nirvana", "band", ["Their drummer Dave Grohl later formed the Foo Fighters."], ["Their album Nevermind has a baby swimming after a dollar bill on the cover."], ["Led by Kurt Cobain, this Seattle grunge band sang “Smells Like Teen Spirit.”"], "", false], ["U2", "band", ["Their guitarist is known simply as The Edge."], ["Their singer Bono is also famous for his work fighting poverty and disease.", "They played the first concert at the Sphere in Las Vegas in 2023."], ["This Irish rock band sang “With or Without You” and “Beautiful Day.”"], "", false], ["Coldplay", "band", ["The members met as students at University College London."], ["Their concerts hand out light-up LED wristbands to the whole crowd."], ["Chris Martin leads this British band behind “Yellow” and “Viva la Vida.”"], "", false], ["Lady Gaga", "woman", ["She was born Stefani Germanotta and studied at NYU’s Tisch School of the Arts."], ["She won an Oscar for “Shallow” from A Star Is Born.", "Her 2025 album Mayhem includes the Grammy-winning hit “Abracadabra.”", "Her duet “Die with a Smile” with Bruno Mars won a Grammy in 2025."], ["This singer of “Poker Face” and “Bad Romance” calls her fans Little Monsters."], "", true], ["Rihanna", "woman", ["She is from Barbados and was discovered by a record producer on vacation there."], ["She founded the makeup brand Fenty Beauty."], ["This singer of “Umbrella” and “Diamonds” headlined the 2023 Super Bowl halftime show."], "", false], ["Justin Bieber", "man", ["His mother posted videos of him singing on YouTube when he was 12."], ["He was discovered online and signed by Scooter Braun and Usher."], ["This Canadian singer of “Baby” and “Sorry” calls his fans Beliebers."], "", false], ["Kendrick Lamar", "man", ["In 2018 his album DAMN. became the first non-classical, non-jazz work to win the Pulitzer Prize for Music."], ["“Not Like Us” won both Record and Song of the Year in 2025.", "His album GNX won Best Rap Album in 2026, and his duet “luther” won Record of the Year."], ["This rapper headlined the 2025 Super Bowl halftime show and released “Not Like Us.”"], "", true], ["Bad Bunny", "man", ["He worked bagging groceries in a supermarket while posting songs online."], ["In 2026 his DeBÍ TiRAR MáS FOToS became the first Spanish-language album to win Album of the Year.", "He was the most-streamed artist on Spotify worldwide three years in a row, 2020 to 2022."], ["This Puerto Rican singer is the world’s biggest Spanish-language star."], "", true], ["Harry Styles", "man", ["He finished third on The X Factor as part of a group put together by the judges."], ["His third solo album won Album of the Year in 2023.", "His solo album Fine Line includes the hit “Adore You.”"], ["This former One Direction member sang “Watermelon Sugar” and “As It Was.”"], "", true], ["One Direction", "band", ["They were formed from five solo contestants on The X Factor in 2010."], ["Members included Niall Horan, Liam Payne, Louis Tomlinson and Zayn Malik."], ["Harry Styles got his start in this British-Irish boy band behind “What Makes You Beautiful.”"], "", false], ["Jimi Hendrix", "man", ["He served as a paratrooper in the U.S. Army before his music career took off in London."], ["He played a famous version of “The Star-Spangled Banner” at Woodstock in 1969.", "He played a right-handed guitar upside down, because he was left-handed."], ["This guitarist sang “Purple Haze” and is often called the greatest rock guitarist ever."], "", false], ["The Supremes", "band", ["Before they were famous, they were called the Primettes."], ["They had twelve number-one hits for Motown in the 1960s."], ["Diana Ross led this girl group behind “Stop! In the Name of Love.”"], "", false], ["Bruce Springsteen", "man", ["He leads the E Street Band, featuring saxophonist Clarence Clemons."], ["He is nicknamed the Boss."], ["This New Jersey rocker sang “Born in the U.S.A.” and “Born to Run.”"], "", false], ["Mariah Carey", "woman", ["She is known for her five-octave range and the very high “whistle register.”"], ["Her holiday song returns to the top of the charts almost every December."], ["This singer is famous for “All I Want for Christmas Is You.”"], "", false], ["The Beach Boys", "band", ["Their leader Brian Wilson created the album Pet Sounds, which inspired the Beatles."], ["Three of the band’s members were the Wilson brothers from Hawthorne, California."], ["This California band sang “Surfin’ U.S.A.” and “Good Vibrations.”"], "", false], ["Ariana Grande", "woman", ["She started on Broadway in the musical 13 before starring on Nickelodeon’s Victorious."], ["She played Glinda in the 2024 movie Wicked.", "Her 2024 album is called Eternal Sunshine."], ["This singer of “thank u, next” and “7 rings” is known for her high ponytail."], "", true], ["Olivia Rodrigo", "woman", ["She starred in Disney’s High School Musical: The Musical: The Series."], ["Her albums are named Sour and Guts.", "She won Best New Artist at the 2022 Grammys."], ["Her 2021 debut single “drivers license” broke streaming records."], "", true], ["Imagine Dragons", "band", ["They formed in Las Vegas and played casinos before they got famous."], ["Their songs are popular in sports arenas and movie trailers."], ["Dan Reynolds leads this band behind “Believer,” “Thunder” and “Radioactive.”"], "", false], ["Dua Lipa", "woman", ["She was born in London to parents from Kosovo."], ["Her album Future Nostalgia won the Grammy for Best Pop Vocal Album in 2021.", "Her 2024 album is called Radical Optimism."], ["This British singer had hits with “Levitating” and “Dance the Night.”"], "", true], ["Simon & Garfunkel", "band", ["The two friends first recorded together as teenagers under the name Tom & Jerry."], ["Their songs were featured in the 1967 movie The Graduate."], ["This folk duo sang “The Sound of Silence” and “Bridge over Troubled Water.”"], "", false], ["Destiny’s Child", "band", ["They started out in Houston under names like Girls Tyme."], ["Their members included Kelly Rowland and Michelle Williams."], ["Beyoncé got her start in this girl group behind “Survivor.”"], "", false], ["Sabrina Carpenter", "woman", ["She starred as Maya on the Disney Channel show Girl Meets World."], ["Her album Short n’ Sweet won the Grammy for Best Pop Vocal Album in 2025.", "Her 2025 album is called Man’s Best Friend."], ["This singer had summer hits with “Espresso” and “Please Please Please.”"], "", true], ["Chappell Roan", "woman", ["She is from Willard, Missouri, and opened concerts for Olivia Rodrigo’s Guts tour."], ["She won Best New Artist at the 2025 Grammys.", "Her debut album is The Rise and Fall of a Midwest Princess."], ["This singer of “Good Luck, Babe!” and “Pink Pony Club” is known for wild, colorful costumes."], "", true], ["SZA", "woman", ["She grew up in Maplewood, New Jersey, and signed with Top Dawg Entertainment, Kendrick Lamar’s label."], ["Her 2022 album SOS included the hit “Kill Bill.”", "Her duet “luther” with Kendrick Lamar won Record of the Year in 2026."], ["This R&B singer sang “Good Days” and “Snooze.”"], "", true], ["Olivia Dean", "woman", ["She is from London and trained at the BRIT School."], ["Her 2025 album is called The Art of Loving."], ["This British soul singer won Best New Artist at the 2026 Grammys."], "", true], ["Jon Batiste", "man", ["He studied at the Juilliard School and comes from a famous Louisiana musical family."], ["He was the bandleader on The Late Show with Stephen Colbert.", "He won an Oscar for the music of Pixar’s Soul."], ["This New Orleans pianist won Album of the Year in 2022 for We Are."], "", true], ["Lizzo", "woman", ["She is a classically trained flutist who once played James Madison’s 200-year-old crystal flute at a concert."], ["Her disco-flavored hit won Record of the Year in 2023."], ["This flute-playing singer is known for “Juice” and “Truth Hurts.”"], "", true], ["Miley Cyrus", "woman", ["Her godmother is Dolly Parton."], ["“Flowers” won Record of the Year in 2024 and was her first Grammy win.", "Her 2023 album is called Endless Summer Vacation."], ["She first became famous playing Hannah Montana on the Disney Channel."], "", true], ["Doechii", "woman", ["She is from Tampa, Florida, and calls herself the Swamp Princess."], ["In 2025 she became only the third woman to win Best Rap Album, for Alligator Bites Never Heal."], ["This rapper had a viral hit with “Anxiety.”"], "", true], ["Victoria Monét", "woman", ["Before her solo fame, she co-wrote hits for Ariana Grande, including “7 rings.”"], ["She won Best New Artist at the 2024 Grammys."], ["This R&B singer’s breakout hit is “On My Mama.”"], "", true], ["Samara Joy", "woman", ["She discovered jazz while studying at SUNY Purchase in New York."], ["Her album Linger Awhile won the Grammy for Best Jazz Vocal Album."], ["This jazz singer won Best New Artist at the 2023 Grammys."], "", true], ["Megan Thee Stallion", "woman", ["She earned a college degree in health administration from Texas Southern University."], ["Her hit “Savage” was remixed with Beyoncé."], ["This Houston rapper won Best New Artist at the 2021 Grammys."], "", true], ["H.E.R.", "woman", ["Her stage name stands for “Having Everything Revealed.”"], ["She won an Oscar for “Fight for You” from the movie Judas and the Black Messiah."], ["This guitar-playing R&B singer won Song of the Year in 2021 for “I Can’t Breathe.”"], "", true], ["Silk Sonic", "band", ["Funk legend Bootsy Collins hosts their only album."], ["“Leave the Door Open” won both Record and Song of the Year in 2022."], ["Bruno Mars and Anderson .Paak formed this retro soul duo."], "", true], ["Tyler, the Creator", "man", ["He founded the Camp Flog Gnaw Carnival and the clothing brand Golf Wang."], ["His album Igor won Best Rap Album in 2020, and he later released Chromakopia."], ["This Los Angeles rapper and producer once led the collective Odd Future."], "", true], ["Rosé", "woman", ["She was born in New Zealand and grew up in Melbourne, Australia."], ["She is a member of the K-pop girl group Blackpink."], ["This singer had a worldwide hit with Bruno Mars, “APT.”"], "", true], ["Post Malone", "man", ["His stage name came from an online rap-name generator."], ["His 2024 country album F-1 Trillion included a duet with Morgan Wallen."], ["This face-tattooed singer had hits with “Sunflower” and “Circles.”"], "", true], ["Lil Nas X", "man", ["He promoted his first hit with memes on Twitter while living with his sister."], ["His country-rap hit spent a record 19 weeks at number one in 2019."], ["This rapper rode to fame with “Old Town Road,” featuring Billy Ray Cyrus."], "", true]];
+  var GROUP = {band: "a", man: "b", woman: "c"};
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  // at least half of every round is recent music: 6 of every 10 questions come from recent artists
+  var decks = {r: [], c: []}, count = 0;
+  function make(){
+    var k = (count++ % 10) < 6 ? "r" : "c";
+    if (!decks[k].length) decks[k] = shuffle(W.filter(function(x){ return !!x[6] === (k === "r"); }));
+    var w = decks[k].pop(), name = w[0];
+    // wrong choices: the same kind of object first (bands with bands, solo singers with solo singers), then anything
+    var same = shuffle(W.filter(function(x){ return x !== w && x[1] === w[1]; }));
+    var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
+    var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
+    var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
+    var segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], ["For 10 points: " + pick(w[4])]), html = "";
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
+    segs.forEach(function(seg, si){
+      seg.split(/\s+/).forEach(function(word, wi){
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+      });
+    });
+    return { id: name, probH: esc(name), ansH: esc(name),
+      bigH: "<div class=\"ask\">Who is it?</div><div class=\"clue\">" + html + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(segs[segs.length - 1].replace("For 10 points: ", "")) };
+  }
+  return { make: make };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
+
+  var level = "all", clueOrder = "hard", dur = 0, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+  var roundLog = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = PopGen.make(); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "popmusic:points"; }
+  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
+  // Race scoring: the most right answers wins; ties go to the faster time.
+  function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
+  function timeScore(){ return rawSecs(); }
+  function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    var l = lbGet();
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = "pts-all:" + QN;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = (r.score * 5) + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "pop-music";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  function nameChanger(msg, name){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button");
+      inp.value = name; inp.focus(); inp.select();
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){}
+        wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+        if (n) wrap.querySelector("b").textContent = n;
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name);
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    title.textContent = "Done!";
+    var miss = attempted - correct, ts = timeScore();
+    els.best.className = "";
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
+    if (lbQualifies(ts, attempted)){
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent += rank === 0 ? " New personal best!" : " That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false; overAt = 0;
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  // Words appear 5 per second, with a 1 second pause before each new clue (at each "/")
+  function startReveal(){
+    clearTimeout(revealTimer);
+    var items = els.prob.querySelectorAll(".clue .w"), shown = 0;
+    function next(){
+      if (shown >= items.length) return;
+      items[shown].classList.add("on"); shown++;
+      if (shown < items.length) revealTimer = setTimeout(next, items[shown].classList.contains("pause") ? 1000 : 200);
+    }
+    next();
+  }
+  function revealAll(){
+    clearTimeout(revealTimer);
+    els.prob.querySelectorAll(".clue .w").forEach(function(w){ w.classList.add("on"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
+    revealAll();
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
+    roundLog.push({p: cur, ok: ok, pick: i});
+    attempted++;
+    if (ok){ correct++; plusOne("+" + gain); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    var last = !dur && attempted >= QN;
+    if (last) overAt = performance.now(); // the race clock stops at the last answer
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (last){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, last ? 2000 : (ok ? 300 : 1200)); // pause 2 seconds on the last question so the result can be seen
+  }
+
+  function renderRecap(){
+    var box = document.getElementById("recap"); if (!box) return; // (no recap in trivia races)
+    box.innerHTML = "<h3>Your round</h3><ol class=\"recap-list\">" + roundLog.map(function(d){
+      return "<li>" + (d.ok ? "<span class=\"rc-ok\">✓ " + d.p.ansH + "</span>"
+        : "<span class=\"rc-bad\">✗ <s>" + d.p.optH[d.pick] + "</s></span> <span class=\"rc-fix\">" + d.p.ansH + "</span>") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function finish(){
+    state = "over"; overAt = overAt || performance.now();
+    renderRecap();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = true; // trivia races show only the leaderboards, no review list
+    els.clean.hidden = true;
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else if (setting === "order") clueOrder = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>
