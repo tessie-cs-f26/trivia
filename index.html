@@ -82,7 +82,7 @@ footer a{color:inherit}
 .tpbox ol{list-style:none; margin:0; padding:0}
 .tpbox li{display:flex; gap:.6rem; align-items:baseline; padding:.25rem 0; border-top:1px solid var(--line, #e2ddcf); font-size:1.05rem}
 .tpbox li:first-child{border-top:0}
-.tpbox .m{width:1.6rem} .tpbox .n{flex:1; font-weight:700} .tpbox .p{font-weight:700}
+.tpbox .m{width:1.6rem; text-align:center; font-weight:700; opacity:.85} .tpbox .n{flex:1; font-weight:700} .tpbox .p{font-weight:700}
 .tpnote{font-size:.8rem; opacity:.75; margin:.4rem 0 0}
 </style>
 </head>
@@ -254,13 +254,13 @@ footer a{color:inherit}
     var box = document.getElementById("tpBox"); if (!box) return;
     var list = Object.keys(tally).map(function(k){ return tally[k]; }).sort(function(a, b){ return (b.pts - a.pts) || a.name.localeCompare(b.name); });
     if (!list.length){ box.hidden = true; return; }
-    // the top three, plus anyone tied with third place
-    var cut = list.length > 3 ? list[2].pts : -1;
-    list = list.filter(function(r, i){ return i < 3 || r.pts === cut; });
-    var medals = ["🥇", "🥈", "🥉"], rank = 0, prev = null;
+    // the top five, plus anyone tied with fifth place
+    var cut = list.length > 5 ? list[4].pts : -1;
+    list = list.filter(function(r, i){ return i < 5 || r.pts === cut; });
+    var medals = ["🥇", "🥈", "🥉", "4", "5"], rank = 0, prev = null;
     box.innerHTML = "<h2>Trivia points leaders</h2><ol>" + list.map(function(r, i){
       if (r.pts !== prev){ rank = i; prev = r.pts; }
-      return "<li><span class=\"m\">" + (medals[rank] || "") + "</span><span class=\"n\">" + esc(r.name) + "</span><span class=\"p\">" + r.pts + " pts</span></li>";
+      return "<li><span class=\"m\">" + (medals[rank] || String(rank + 1)) + "</span><span class=\"n\">" + esc(r.name) + "</span><span class=\"p\">" + r.pts + " pts</span></li>";
     }).join("") + "</ol><p class=\"tpnote\">Points for placing in each game’s class top 5: 1st 5, 2nd 4, 3rd 3, 4th 2, 5th 1.</p>";
     box.hidden = false;
   }
