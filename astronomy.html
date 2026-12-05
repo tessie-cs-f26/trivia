@@ -242,7 +242,7 @@ footer p{margin:.25rem 0}
       <li>Each object has several clues at each level, so the same object can come with different clues next time.</li>
       <li>53 objects: 8 planets, 5 dwarf planets, 10 moons, 7 stars, 2 galaxies, 5 constellations, 5 comets and asteroids, and 11 missions.</li>
       <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
-      <li><strong>Hard mode:</strong> once you go 10 for 10 in 35 seconds or less, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Hard mode has its own leaderboard.</li>
+      <li><strong>Hard mode:</strong> once you score 125 points or more in a round, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Hard mode has its own leaderboard.</li>
     </ul>
   </details>
 
@@ -253,7 +253,7 @@ footer p{margin:.25rem 0}
         <button type="button" data-v="random" aria-pressed="false">Random (hard mode)</button>
       </div>
     </div>
-    <p class="lock" id="hardLock">🔒 Hard mode: go 10 for 10 in 35 seconds or less to unlock random clue order.</p>
+    <p class="lock" id="hardLock">🔒 Hard mode: score 125 points or more in a round to unlock random clue order.</p>
   </div>
 
   <div class="stats">
@@ -436,7 +436,7 @@ var AstroGen = (function(){
       }).join("") + "</ol>";
     }).catch(function(){ box.hidden = true; });
   }
-  // hard mode unlocks on this device after a 10-for-10 round in 35 seconds or less
+  // hard mode unlocks on this device after a round of 125 points or more
   var HARD_KEY = "astronomy:hardUnlocked";
   function hardUnlocked(){ try { return localStorage.getItem(HARD_KEY) === "1"; } catch(e){ return false; } }
   function hardUI(){ var u = hardUnlocked(); $("hardSeg").hidden = !u; $("hardLock").hidden = u; }
@@ -550,7 +550,7 @@ var AstroGen = (function(){
     var miss = attempted - correct, ts = timeScore();
     els.best.className = "";
     els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
-    if (correct >= QN && ts <= 35 && !hardUnlocked()){
+    if (points >= 125 && !hardUnlocked()){
       try { localStorage.setItem(HARD_KEY, "1"); } catch(e){}
       var un = document.createElement("p"); un.className = "unlocked"; un.textContent = "⭐ Hard mode unlocked! Pick “Random” clue order on the start screen.";
       els.best.parentNode.insertBefore(un, els.best.nextSibling);
