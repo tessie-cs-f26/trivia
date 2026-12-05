@@ -305,8 +305,15 @@ footer a{color:inherit}
   // Geography shows a leader for each topic; games with a hard mode show a champion for each mode
   var EXTRA = {"geography.html": [["World capitals", "geography", "world:120"], ["State capitals", "geography", "states:120"], ["State nicknames", "geography", "nicknames:120"]],
     "flags.html": [["Regular", "flags", "time-common:10"], ["Hard", "flags", "time-all:10"]],
-    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]]};
+    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]],
+    "astronomy.html": [["Regular", "astronomy", "pts-all:10"], ["Hard", "astronomy", "pts-hard:10"]],
+    "greek-myth.html": [["Regular", "greek-myth", "pts-all:10"], ["Hard", "greek-myth", "pts-hard:10"]],
+    "norse-myth.html": [["Regular", "norse-myth", "pts-all:10"], ["Hard", "norse-myth", "pts-hard:10"]],
+    "bible.html": [["Regular", "bible", "pts-all:10"], ["Hard", "bible", "pts-hard:10"]],
+    "philosophers.html": [["Regular", "philosophers", "pts-all:10"], ["Hard", "philosophers", "pts-hard:10"]],
+    "pop-music.html": [["Regular", "pop-music", "pts-all:10"], ["Hard", "pop-music", "pts-hard:10"]]};
   function scoreText(r, setting){
+    if (/^pts-/.test(setting)) return (r.score * 5) + " pts"; // the tossup games store points / 5
     if (!/^time-/.test(setting)) return r.score + " pts";
     var n = parseInt(setting.split(":")[1], 10);
     return (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");

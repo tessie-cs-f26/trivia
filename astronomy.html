@@ -115,6 +115,8 @@ button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
 .clue .w.on{visibility:visible}
 .clue .slash{color:var(--muted); font-weight:700}
 .seg-btns{flex-wrap:wrap}
+.lock{margin:0; font-size:.88rem; color:var(--muted)}
+.unlocked{color:var(--good); font-weight:700}
 .chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
 .chars li.on{visibility:visible; animation:popg .3s ease-out}
 .chars li.new{border-color:var(--rod)}
@@ -240,10 +242,18 @@ footer p{margin:.25rem 0}
       <li>Each object has several clues at each level, so the same object can come with different clues next time.</li>
       <li>53 objects: 8 planets, 5 dwarf planets, 10 moons, 7 stars, 2 galaxies, 5 constellations, 5 comets and asteroids, and 11 missions.</li>
       <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+      <li><strong>Hard mode:</strong> once you go 10 for 10 in 35 seconds or less, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Hard mode has its own leaderboard.</li>
     </ul>
   </details>
 
   <div class="settings">
+    <div class="seg" id="hardSeg" hidden><span class="seg-name" id="orderLbl">Clue order</span>
+      <div class="seg-btns" role="group" aria-labelledby="orderLbl" data-setting="order">
+        <button type="button" data-v="hard" aria-pressed="true">Hardest first</button>
+        <button type="button" data-v="random" aria-pressed="false">Random (hard mode)</button>
+      </div>
+    </div>
+    <p class="lock" id="hardLock">🔒 Hard mode: go 10 for 10 in 35 seconds or less to unlock random clue order.</p>
   </div>
 
   <div class="stats">
@@ -314,7 +324,7 @@ var AstroGen = (function(){
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
   var deck = [];
-  function make(){
+  function make(shuffled){
     if (!deck.length) deck = shuffle(W.slice());
     var w = deck.pop(), name = w[0];
     // wrong choices: the same kind of object first (planets with dwarf planets, missions with missions), then anything
@@ -323,6 +333,9 @@ var AstroGen = (function(){
     var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
     var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
     var segs = [pick(w[2]), pick(w[3]), "For 10 points: " + pick(w[4])], html = "";
+    var easyClue = segs[segs.length - 1].replace("For 10 points: ", "");
+    // hard mode: the same clues in random order, with no "For 10 points" marker
+    if (shuffled) segs = shuffle(segs.map(function(x){ return x.replace("For 10 points: ", ""); }));
     // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
     // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
     var medLen = segs[1].split(/\s+/).length;
@@ -334,7 +347,7 @@ var AstroGen = (function(){
     });
     return { id: name, probH: esc(name), ansH: esc(name),
       bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
-      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(segs[2].replace("For 10 points: ", "")) };
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(easyClue) };
   }
   return { make: make };
 })();
@@ -377,14 +390,14 @@ var AstroGen = (function(){
 
   function newProblem(){
     var p;
-    do { p = AstroGen.make(); } while (p.id === lastId);
+    do { p = AstroGen.make(clueOrder === "random"); } while (p.id === lastId);
     lastId = p.id;
     return p;
   }
 
   var QN = 10, startedAt = 0;
-  function lbKey(){ return "astronomy:points"; }
-  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  function lbKey(){ return "astronomy:points" + (clueOrder === "random" ? ":hard" : ""); }
+  function lbLabel(){ return (clueOrder === "random" ? "Hard mode, " : "") + "10 questions, 15 or 10 points each"; }
   var points = 0;
   function score(){ return points; }
   // Race scoring: the most right answers wins; ties go to the faster time.
@@ -407,7 +420,7 @@ var AstroGen = (function(){
   function startBoard(){
     var box = document.getElementById("cbStart");
     if (!box) return;
-    var setting = "pts-all:" + QN;
+    var setting = (clueOrder === "random" ? "pts-hard:" : "pts-all:") + QN;
     if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
     var my = ++startReq, race = /^time-/.test(setting), me = "";
     try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
@@ -423,8 +436,12 @@ var AstroGen = (function(){
       }).join("") + "</ol>";
     }).catch(function(){ box.hidden = true; });
   }
+  // hard mode unlocks on this device after a 10-for-10 round in 35 seconds or less
+  var HARD_KEY = "astronomy:hardUnlocked";
+  function hardUnlocked(){ try { return localStorage.getItem(HARD_KEY) === "1"; } catch(e){ return false; } }
+  function hardUI(){ var u = hardUnlocked(); $("hardSeg").hidden = !u; $("hardLock").hidden = u; }
   function renderLB(box, hi){
-    if (box === els.lbReady) startBoard();
+    if (box === els.lbReady){ startBoard(); hardUI(); }
     var l = lbGet();
     var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
     if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
@@ -474,7 +491,7 @@ var AstroGen = (function(){
     var box = els.classBoard;
     if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
-    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
+    var setting = (clueOrder === "random" ? "pts-hard:" : "pts-all:") + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
     box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
       (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
         "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
@@ -533,6 +550,12 @@ var AstroGen = (function(){
     var miss = attempted - correct, ts = timeScore();
     els.best.className = "";
     els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    if (correct >= QN && ts <= 35 && !hardUnlocked()){
+      try { localStorage.setItem(HARD_KEY, "1"); } catch(e){}
+      var un = document.createElement("p"); un.className = "unlocked"; un.textContent = "⭐ Hard mode unlocked! Pick “Random” clue order on the start screen.";
+      els.best.parentNode.insertBefore(un, els.best.nextSibling);
+      setTimeout(function(){ un.remove(); }, 60000);
+    }
     var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
     if (lbQualifies(ts, attempted)){
       var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
