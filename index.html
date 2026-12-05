@@ -184,12 +184,26 @@ footer a{color:inherit}
       <span><h2>Young Reader Lit</h2><p>98 children’s and young adult classics: name the book from clues, the author, or a character’s book.</p></span>
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
+  </ul>
+  <h2 class="section" style="margin-top:2rem">Mythology &amp; Religion</h2>
+  <ul class="games">
     <li><a class="game" href="greek-myth.html">
       <span class="icon" aria-hidden="true">🏺</span>
       <span><h2>Greek Mythology</h2><p>Gods, Titans, heroes, monsters and places from the myths, with tossup clues hardest first.</p></span>
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
+    <li><a class="game" href="norse-myth.html">
+      <span class="icon" aria-hidden="true">🔨</span>
+      <span><h2>Norse Mythology</h2><p>Odin, Thor, Loki, giants, monsters, heroes and the nine worlds, with tossup clues hardest first.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="bible.html">
+      <span class="icon" aria-hidden="true">📜</span>
+      <span><h2>Bible Stories</h2><p>People, places and events from the Hebrew Bible and the New Testament, with tossup clues hardest first.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
   </ul>
+
   <h2 class="section" style="margin-top:2rem">Geography</h2>
   <ul class="games">
     <li><a class="game" href="geography.html">
@@ -245,7 +259,7 @@ footer a{color:inherit}
     "chronology.html": ["chronology", "all:25"], "great-people.html": ["great-people", "time-all:10"],
     "ms-trivia.html": ["ms-trivia", "time-all:20"], "name-the-work.html": ["name-the-work", "all:120"],
     "authors-works.html": ["authors-works", "all:120"], "lit-leadins.html": ["lit-leadins", "time-all:10"],
-    "geography.html": ["geography", "world:120"], "elements.html": ["elements", "time-mixed-common:10"], "life-science.html": ["life-science", "time-mixed:10"], "astronomy.html": ["astronomy", "pts-all:10"], "greek-myth.html": ["greek-myth", "pts-all:10"], "pop-music.html": ["pop-music", "pts-all:10"], "flags.html": ["flags", "time-common:10"], "sports.html": ["sports", "time-all:10"], "young-reader.html": ["young-reader", "time-mixed:10"], "art.html": ["art", "all:120"], "music.html": ["music", "all:120"]
+    "geography.html": ["geography", "world:120"], "elements.html": ["elements", "time-mixed-common:10"], "life-science.html": ["life-science", "time-mixed:10"], "astronomy.html": ["astronomy", "pts-all:10"], "greek-myth.html": ["greek-myth", "pts-all:10"], "norse-myth.html": ["norse-myth", "pts-all:10"], "bible.html": ["bible", "pts-all:10"], "pop-music.html": ["pop-music", "pts-all:10"], "flags.html": ["flags", "time-common:10"], "sports.html": ["sports", "time-all:10"], "young-reader.html": ["young-reader", "time-mixed:10"], "art.html": ["art", "all:120"], "music.html": ["music", "all:120"]
   };
   // the leader: the best score; if several tie, the one who got it most recently
   function leaderOf(top, race){
@@ -323,7 +337,7 @@ footer a{color:inherit}
         var r = leaderOf(d.top, /^time-/.test(g[1])), n = parseInt(g[1].split(":")[1], 10), sc;
         if (/^time-/.test(g[1])) sc = (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
         else if (g[0] === "chronology") sc = r.score + "/25";
-        else if (g[0] === "astronomy" || g[0] === "greek-myth" || g[0] === "pop-music") sc = (r.score * 5) + " pts"; // stored as points / 5
+        else if (g[0] === "astronomy" || g[0] === "greek-myth" || g[0] === "norse-myth" || g[0] === "bible" || g[0] === "pop-music") sc = (r.score * 5) + " pts"; // stored as points / 5
         else sc = r.score + " pts";
         p.innerHTML = "🏆 Leader: <b>" + esc(r.name) + "</b> · " + sc;
       }).catch(function(){ p.remove(); }));
