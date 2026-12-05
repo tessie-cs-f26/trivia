@@ -325,16 +325,7 @@ footer a{color:inherit}
   // Geography shows a leader for each topic; games with a hard mode show a champion for each mode
   var EXTRA = {"geography.html": [["World capitals", "geography", "world:120"], ["State capitals", "geography", "states:120"], ["State nicknames", "geography", "nicknames:120"]],
     "flags.html": [["Regular", "flags", "time-common:10"], ["Hard", "flags", "time-all:10"]],
-    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]],
-    "astronomy.html": [["Regular", "astronomy", "pts-all:10"], ["Random order", "astronomy", "pts-hard:10"]],
-    "greek-myth.html": [["Regular", "greek-myth", "pts-all:10"], ["Random order", "greek-myth", "pts-hard:10"]],
-    "norse-myth.html": [["Regular", "norse-myth", "pts-all:10"], ["Random order", "norse-myth", "pts-hard:10"]],
-    "bible.html": [["Regular", "bible", "pts-all:10"], ["Random order", "bible", "pts-hard:10"]],
-    "philosophers.html": [["Regular", "philosophers", "pts-all:10"], ["Random order", "philosophers", "pts-hard:10"]],
-    "physical-geo.html": [["Regular", "physical-geo", "pts-all:10"], ["Random order", "physical-geo", "pts-hard:10"]],
-    "life-science.html": [["Regular", "life-science", "pts-all:10"], ["Random order", "life-science", "pts-hard:10"]],
-    "earth-science.html": [["Regular", "earth-science", "pts-all:10"], ["Random order", "earth-science", "pts-hard:10"]],
-    "pop-music.html": [["Regular", "pop-music", "pts-all:10"], ["Random order", "pop-music", "pts-hard:10"]]};
+    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]]};
   function scoreText(r, setting){
     if (/^pts-/.test(setting)) return (r.score * 5) + " pts"; // the tossup games store points / 5
     if (!/^time-/.test(setting)) return r.score + " pts";
