@@ -221,6 +221,11 @@ footer a{color:inherit}
       <span><h2>Flags of the World</h2><p>Name the country from its flag: the 50 most recognized, then all 196 and practice by continent.</p></span>
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
+    <li><a class="game" href="physical-geo.html">
+      <span class="icon" aria-hidden="true">🏔️</span>
+      <span><h2>Physical Geography</h2><p>Oceans, rivers, lakes, mountains, ranges and deserts, with tossup clues hardest first.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
   </ul>
   <h2 class="section" style="margin-top:2rem">Arts</h2>
   <ul class="games">
@@ -264,7 +269,7 @@ footer a{color:inherit}
     "chronology.html": ["chronology", "all:25"], "great-people.html": ["great-people", "time-all:10"],
     "ms-trivia.html": ["ms-trivia", "time-all:20"], "name-the-work.html": ["name-the-work", "all:120"],
     "authors-works.html": ["authors-works", "all:120"], "lit-leadins.html": ["lit-leadins", "time-all:10"],
-    "geography.html": ["geography", "world:120"], "elements.html": ["elements", "time-mixed-common:10"], "life-science.html": ["life-science", "time-mixed:10"], "astronomy.html": ["astronomy", "pts-all:10"], "greek-myth.html": ["greek-myth", "pts-all:10"], "norse-myth.html": ["norse-myth", "pts-all:10"], "bible.html": ["bible", "pts-all:10"], "philosophers.html": ["philosophers", "pts-all:10"], "pop-music.html": ["pop-music", "pts-all:10"], "flags.html": ["flags", "time-common:10"], "sports.html": ["sports", "time-all:10"], "young-reader.html": ["young-reader", "time-mixed:10"], "art.html": ["art", "all:120"], "music.html": ["music", "all:120"]
+    "geography.html": ["geography", "world:120"], "elements.html": ["elements", "time-mixed-common:10"], "life-science.html": ["life-science", "time-mixed:10"], "astronomy.html": ["astronomy", "pts-all:10"], "greek-myth.html": ["greek-myth", "pts-all:10"], "norse-myth.html": ["norse-myth", "pts-all:10"], "bible.html": ["bible", "pts-all:10"], "philosophers.html": ["philosophers", "pts-all:10"], "physical-geo.html": ["physical-geo", "pts-all:10"], "pop-music.html": ["pop-music", "pts-all:10"], "flags.html": ["flags", "time-common:10"], "sports.html": ["sports", "time-all:10"], "young-reader.html": ["young-reader", "time-mixed:10"], "art.html": ["art", "all:120"], "music.html": ["music", "all:120"]
   };
   // the leader: the best score; if several tie, the one who got it most recently
   function leaderOf(top, race){
@@ -316,6 +321,7 @@ footer a{color:inherit}
     "norse-myth.html": [["Regular", "norse-myth", "pts-all:10"], ["Hard", "norse-myth", "pts-hard:10"]],
     "bible.html": [["Regular", "bible", "pts-all:10"], ["Hard", "bible", "pts-hard:10"]],
     "philosophers.html": [["Regular", "philosophers", "pts-all:10"], ["Hard", "philosophers", "pts-hard:10"]],
+    "physical-geo.html": [["Regular", "physical-geo", "pts-all:10"], ["Hard", "physical-geo", "pts-hard:10"]],
     "pop-music.html": [["Regular", "pop-music", "pts-all:10"], ["Hard", "pop-music", "pts-hard:10"]]};
   function scoreText(r, setting){
     if (/^pts-/.test(setting)) return (r.score * 5) + " pts"; // the tossup games store points / 5
@@ -349,7 +355,7 @@ footer a{color:inherit}
         var r = leaderOf(d.top, /^time-/.test(g[1])), n = parseInt(g[1].split(":")[1], 10), sc;
         if (/^time-/.test(g[1])) sc = (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
         else if (g[0] === "chronology") sc = r.score + "/25";
-        else if (g[0] === "astronomy" || g[0] === "greek-myth" || g[0] === "norse-myth" || g[0] === "bible" || g[0] === "philosophers" || g[0] === "pop-music") sc = (r.score * 5) + " pts"; // stored as points / 5
+        else if (g[0] === "astronomy" || g[0] === "greek-myth" || g[0] === "norse-myth" || g[0] === "bible" || g[0] === "philosophers" || g[0] === "physical-geo" || g[0] === "pop-music") sc = (r.score * 5) + " pts"; // stored as points / 5
         else sc = r.score + " pts";
         p.innerHTML = "🏆 Leader: <b>" + esc(r.name) + "</b> · " + sc;
       }).catch(function(){ p.remove(); }));
