@@ -258,14 +258,14 @@ footer a{color:inherit}
     });
     return best;
   }
-  // ----- trivia points: 5 for 1st, 4 for 2nd, 3 for 3rd, 2 for 4th, 1 for 5th on each leaderboard -----
+  // ----- trivia points: 8 for 1st, 5 for 2nd, 3 for 3rd, 2 for 4th, 1 for 5th on each leaderboard -----
   var tally = {}, pending = 0;
   function addBoard(d){
     if (!d || !d.ok || !d.top) return;
     d.top.slice(0, 5).forEach(function(r, i){
       var key = String(r.name).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
       if (!tally[key]) tally[key] = {name: r.name, pts: 0};
-      tally[key].pts += 5 - i;
+      tally[key].pts += [8, 5, 3, 2, 1][i];
     });
   }
   function track(pr){
@@ -284,7 +284,7 @@ footer a{color:inherit}
     box.innerHTML = "<h2>Trivia points leaders</h2><ol>" + list.map(function(r, i){
       if (r.pts !== prev){ rank = i; prev = r.pts; }
       return "<li><span class=\"m\">" + (medals[rank] || String(rank + 1)) + "</span><span class=\"n\">" + esc(r.name) + "</span><span class=\"p\">" + r.pts + " pts</span></li>";
-    }).join("") + "</ol><p class=\"tpnote\">Points for placing in each game’s class top 5: 1st 5, 2nd 4, 3rd 3, 4th 2, 5th 1.</p>";
+    }).join("") + "</ol><p class=\"tpnote\">Points for placing in each game’s class top 5: 1st 8, 2nd 5, 3rd 3, 4th 2, 5th 1.</p>";
     box.hidden = false;
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
