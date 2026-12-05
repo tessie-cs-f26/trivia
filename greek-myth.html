@@ -242,7 +242,7 @@ footer p{margin:.25rem 0}
       <li>Each figure has several clues at each level, so the same one can come with different clues next time.</li>
       <li>56 answers: the 14 Olympians (counting Hades and Hestia), 8 Titans and other gods, 18 heroes and mortals, 11 monsters, and 5 places and objects.</li>
       <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
-      <li><strong>Hard mode:</strong> once you score 125 points or more in a round, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Hard mode has its own leaderboard.</li>
+      <li><strong>Random order:</strong> once you score 125 points or more in a round, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Random order has its own leaderboard.</li>
     </ul>
   </details>
 
@@ -250,10 +250,10 @@ footer p{margin:.25rem 0}
     <div class="seg" id="hardSeg" hidden><span class="seg-name" id="orderLbl">Clue order</span>
       <div class="seg-btns" role="group" aria-labelledby="orderLbl" data-setting="order">
         <button type="button" data-v="hard" aria-pressed="true">Hardest first</button>
-        <button type="button" data-v="random" aria-pressed="false">Random (hard mode)</button>
+        <button type="button" data-v="random" aria-pressed="false">Random order</button>
       </div>
     </div>
-    <p class="lock" id="hardLock">🔒 Hard mode: score 125 points or more in a round to unlock random clue order.</p>
+    <p class="lock" id="hardLock">🔒 Random order: score 125 points or more in a round to unlock random clue order.</p>
   </div>
 
   <div class="stats">
@@ -334,7 +334,7 @@ var MythGen = (function(){
     var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
     var segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], ["For 10 points: " + pick(w[4])]), html = "";
     var easyClue = segs[segs.length - 1].replace("For 10 points: ", "");
-    // hard mode: the same clues in random order, with no "For 10 points" marker
+    // random order: the same clues in random order, with no "For 10 points" marker
     if (shuffled) segs = shuffle(segs.map(function(x){ return x.replace("For 10 points: ", ""); }));
     // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
     // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
@@ -397,7 +397,7 @@ var MythGen = (function(){
 
   var QN = 10, startedAt = 0;
   function lbKey(){ return "greekmyth:points" + (clueOrder === "random" ? ":hard" : ""); }
-  function lbLabel(){ return (clueOrder === "random" ? "Hard mode, " : "") + "10 questions, 15 or 10 points each"; }
+  function lbLabel(){ return (clueOrder === "random" ? "Random order, " : "") + "10 questions, 15 or 10 points each"; }
   var points = 0;
   function score(){ return points; }
   // Race scoring: the most right answers wins; ties go to the faster time.
@@ -436,7 +436,7 @@ var MythGen = (function(){
       }).join("") + "</ol>";
     }).catch(function(){ box.hidden = true; });
   }
-  // hard mode unlocks on this device after a round of 125 points or more
+  // random order unlocks on this device after a round of 125 points or more
   var HARD_KEY = "greekmyth:hardUnlocked";
   function hardUnlocked(){ try { return localStorage.getItem(HARD_KEY) === "1"; } catch(e){ return false; } }
   function hardUI(){ var u = hardUnlocked(); $("hardSeg").hidden = !u; $("hardLock").hidden = u; }
@@ -552,7 +552,7 @@ var MythGen = (function(){
     els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
     if (points >= 125 && !hardUnlocked()){
       try { localStorage.setItem(HARD_KEY, "1"); } catch(e){}
-      var un = document.createElement("p"); un.className = "unlocked"; un.textContent = "⭐ Hard mode unlocked! Pick “Random” clue order on the start screen.";
+      var un = document.createElement("p"); un.className = "unlocked"; un.textContent = "⭐ Random order unlocked! Pick it under “Clue order” on the start screen.";
       els.best.parentNode.insertBefore(un, els.best.nextSibling);
       setTimeout(function(){ un.remove(); }, 60000);
     }

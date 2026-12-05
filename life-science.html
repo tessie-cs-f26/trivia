@@ -110,13 +110,13 @@ button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
 .prob .issue{font-size:1.1rem; margin-top:.4rem}
 .prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
 .chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
-.choice .math{font-style:normal}
-.prob .mq-q{font-size:clamp(1.25rem, 5vw, 1.6rem); font-weight:600; line-height:1.35; margin-top:.2rem}
 .clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
 .clue .w{visibility:hidden}
 .clue .w.on{visibility:visible}
 .clue .slash{color:var(--muted); font-weight:700}
 .seg-btns{flex-wrap:wrap}
+.lock{margin:0; font-size:.88rem; color:var(--muted)}
+.unlocked{color:var(--good); font-weight:700}
 .chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
 .chars li.on{visibility:visible; animation:popg .3s ease-out}
 .chars li.new{border-color:var(--rod)}
@@ -208,6 +208,7 @@ footer p{margin:.25rem 0}
 .plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
 @keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
 @media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.choice .math{font-style:normal}
 .cb-start{margin:1rem auto 0; max-width:22rem}
 .cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
 .cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
@@ -230,20 +231,28 @@ footer p{margin:.25rem 0}
     <div class="logo" aria-hidden="true">🧬</div>
     <div>
       <h1>Life Science</h1>
-      <p class="sub">Middle school biology: cells and organelles, body systems, anatomy, genetics, ecology, plants, and classification and evolution.</p>
+      <p class="sub">Middle school biology: cells, body systems, anatomy, genetics, ecology, plants and evolution. Three clues each, hardest first.</p>
     </div>
   </header>
 
   <details class="rules">
     <summary>How it works</summary>
     <ul>
-      <li>154 questions across seven topics: cells (25), body systems (34), anatomy (30), genetics (16), ecology (18), plants (12), and classification and evolution (19).</li>
-      <li>Every round mixes questions from all seven topics.</li>
-      <li>Each round is a race of 10 questions with four choices: the most right answers wins, and ties go to the faster time.</li>
+      <li>Like a quiz bowl tossup: three clues appear word by word, from hard to medium to a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>64 answers: 12 on cells, 21 on body systems and anatomy, 8 on genetics, 15 on ecology and plants, and 8 on classification and evolution.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+      <li><strong>Random order:</strong> once you score 125 points or more in a round, you can switch the clue order to random. The clues come in any order with no “For 10 points” marker, and the 15 points last through the first five words of the second clue. Random order has its own leaderboard.</li>
     </ul>
   </details>
 
   <div class="settings">
+    <div class="seg" id="hardSeg" hidden><span class="seg-name" id="orderLbl">Clue order</span>
+      <div class="seg-btns" role="group" aria-labelledby="orderLbl" data-setting="order">
+        <button type="button" data-v="hard" aria-pressed="true">Hardest first</button>
+        <button type="button" data-v="random" aria-pressed="false">Random order</button>
+      </div>
+    </div>
+    <p class="lock" id="hardLock">🔒 Random order: score 125 points or more in a round to unlock random clue order.</p>
   </div>
 
   <div class="stats">
@@ -275,7 +284,7 @@ footer p{margin:.25rem 0}
       <div class="lb cb" id="classBoard" hidden></div>
       <div class="lb" id="lbOver"></div>
       <div class="misses" id="missWrap" hidden>
-        <h3>Works to review</h3>
+        <h3>Terms to review</h3>
         <ul id="missList"></ul>
       </div>
       <p class="clean" id="cleanLine" hidden>No misses this round.</p>
@@ -306,20 +315,40 @@ function plusOne(text, el){
   setTimeout(function(){ f.remove(); }, 900);
 }
 /*GEN*/
-var BioGen = (function(){
-  var QS = [["cells", "Which organelle is the control center of the cell and holds its DNA?", "Nucleus", ["Mitochondrion", "Ribosome", "Vacuole"]], ["cells", "Which organelle releases energy from food through cellular respiration?", "Mitochondrion", ["Chloroplast", "Golgi apparatus", "Lysosome"]], ["cells", "Which organelle carries out photosynthesis?", "Chloroplast", ["Mitochondrion", "Nucleus", "Cell membrane"]], ["cells", "Which structure controls what enters and leaves the cell?", "Cell membrane", ["Cell wall", "Nucleus", "Cytoplasm"]], ["cells", "Which rigid outer layer supports plant cells but is missing in animal cells?", "Cell wall", ["Cell membrane", "Cytoplasm", "Nuclear envelope"]], ["cells", "Which small structures build proteins?", "Ribosomes", ["Lysosomes", "Vacuoles", "Centrioles"]], ["cells", "Which organelle packages and ships proteins, like a cell’s post office?", "Golgi apparatus", ["Endoplasmic reticulum", "Ribosome", "Vacuole"]], ["cells", "Which network of membranes moves materials through the cell? Its “rough” kind is dotted with ribosomes.", "Endoplasmic reticulum", ["Golgi apparatus", "Cytoskeleton", "Nucleolus"]], ["cells", "Which organelle stores water and is especially large in plant cells?", "Vacuole", ["Lysosome", "Ribosome", "Chloroplast"]], ["cells", "Which organelle uses enzymes to break down wastes and worn-out cell parts?", "Lysosome", ["Vacuole", "Ribosome", "Golgi apparatus"]], ["cells", "What is the jelly-like fluid that fills the cell around the organelles?", "Cytoplasm", ["Nucleoplasm", "Plasma", "Cytoskeleton"]], ["cells", "Which structure inside the nucleus makes ribosomes?", "Nucleolus", ["Chromosome", "Centriole", "Vacuole"]], ["cells", "Which green pigment in chloroplasts captures light energy?", "Chlorophyll", ["Hemoglobin", "Melanin", "Keratin"]], ["cells", "Which kind of cell has no nucleus, like a bacterium?", "Prokaryotic cell", ["Eukaryotic cell", "Plant cell", "Animal cell"]], ["cells", "Plant and animal cells, which have a nucleus, are called…", "Eukaryotic cells", ["Prokaryotic cells", "Bacterial cells", "Viral cells"]], ["cells", "Which three organelles does a plant cell have that an animal cell lacks (or has only small versions of)?", "Cell wall, chloroplasts and a large central vacuole", ["Nucleus, ribosomes and mitochondria", "Cell membrane, cytoplasm and lysosomes", "Golgi apparatus, ER and nucleolus"]], ["cells", "What does the cell theory say all living things are made of?", "Cells", ["Atoms only", "Tissues", "Organs"]], ["cells", "Which scientist first described “cells,” looking at cork through a microscope in 1665?", "Robert Hooke", ["Anton van Leeuwenhoek", "Louis Pasteur", "Gregor Mendel"]], ["cells", "What is the correct order of organization in a multicellular organism, from smallest to largest?", "Cell, tissue, organ, organ system, organism", ["Tissue, cell, organ, organism, organ system", "Cell, organ, tissue, organ system, organism", "Organ, tissue, cell, organism, organ system"]], ["cells", "What is the movement of water across a cell membrane called?", "Osmosis", ["Diffusion", "Respiration", "Mitosis"]], ["cells", "The movement of particles from an area of high concentration to low concentration is called…", "Diffusion", ["Osmosis", "Active transport", "Photosynthesis"]], ["cells", "Which process divides a body cell into two identical cells?", "Mitosis", ["Meiosis", "Fertilization", "Osmosis"]], ["cells", "Which process makes sex cells (eggs and sperm) with half the usual number of chromosomes?", "Meiosis", ["Mitosis", "Binary fission", "Budding"]], ["cells", "Which equation sums up cellular respiration?", "Glucose + oxygen → carbon dioxide + water + energy", ["Carbon dioxide + water → glucose + oxygen", "Glucose → oxygen + water", "Oxygen + water → glucose + carbon dioxide"]], ["cells", "What is the main energy-carrying molecule that cells make during respiration?", "ATP", ["DNA", "RNA", "Glucose"]], ["systems", "Which body system carries blood through the body?", "Circulatory system", ["Respiratory system", "Digestive system", "Nervous system"]], ["systems", "Which body system brings oxygen into the body and removes carbon dioxide?", "Respiratory system", ["Circulatory system", "Excretory system", "Endocrine system"]], ["systems", "Which body system breaks food down into nutrients the body can absorb?", "Digestive system", ["Excretory system", "Endocrine system", "Immune system"]], ["systems", "Which body system sends electrical signals through the brain, spinal cord and nerves?", "Nervous system", ["Endocrine system", "Muscular system", "Skeletal system"]], ["systems", "Which body system uses hormones to send chemical messages?", "Endocrine system", ["Nervous system", "Circulatory system", "Lymphatic system"]], ["systems", "Which body system fights germs, using white blood cells?", "Immune system", ["Digestive system", "Endocrine system", "Skeletal system"]], ["systems", "Which body system supports the body, protects organs and makes blood cells?", "Skeletal system", ["Muscular system", "Integumentary system", "Circulatory system"]], ["systems", "Which body system includes the skin, hair and nails?", "Integumentary system", ["Skeletal system", "Excretory system", "Muscular system"]], ["systems", "Which body system removes liquid wastes, using the kidneys and bladder?", "Excretory (urinary) system", ["Digestive system", "Respiratory system", "Endocrine system"]], ["systems", "Which body system works with bones to move the body?", "Muscular system", ["Nervous system", "Integumentary system", "Endocrine system"]], ["systems", "Which body system produces offspring?", "Reproductive system", ["Endocrine system", "Excretory system", "Immune system"]], ["systems", "Which two systems work together most directly to deliver oxygen to body cells?", "Respiratory and circulatory", ["Digestive and excretory", "Nervous and muscular", "Skeletal and endocrine"]], ["systems", "Keeping a stable internal environment, like a steady body temperature, is called…", "Homeostasis", ["Metabolism", "Respiration", "Adaptation"]], ["systems", "Sweating when you’re hot is an example of which process?", "Homeostasis", ["Digestion", "Reproduction", "Photosynthesis"]], ["systems", "Which kind of blood vessel carries blood away from the heart?", "Arteries", ["Veins", "Capillaries", "Lymph vessels"]], ["systems", "Which kind of blood vessel carries blood back to the heart?", "Veins", ["Arteries", "Capillaries", "Bronchi"]], ["systems", "Which tiny blood vessels connect arteries and veins and let gases pass in and out of cells?", "Capillaries", ["Alveoli", "Villi", "Neurons"]], ["systems", "Which blood cells carry oxygen?", "Red blood cells", ["White blood cells", "Platelets", "Plasma"]], ["systems", "Which part of the blood helps it clot when you get a cut?", "Platelets", ["Red blood cells", "White blood cells", "Plasma"]], ["systems", "What is the liquid part of blood called?", "Plasma", ["Lymph", "Bile", "Saliva"]], ["systems", "Which tiny air sacs in the lungs exchange oxygen and carbon dioxide with the blood?", "Alveoli", ["Bronchi", "Villi", "Capillaries"]], ["systems", "Which dome-shaped muscle below the lungs helps you breathe?", "Diaphragm", ["Larynx", "Trachea", "Esophagus"]], ["systems", "Where does most absorption of nutrients into the blood happen?", "Small intestine", ["Stomach", "Large intestine", "Esophagus"]], ["systems", "Which tiny finger-like bumps line the small intestine and increase its surface area?", "Villi", ["Alveoli", "Cilia", "Nephrons"]], ["systems", "What is the main job of the large intestine?", "Absorbing water", ["Digesting protein", "Making bile", "Absorbing oxygen"]], ["systems", "Which muscular tube carries food from the mouth to the stomach?", "Esophagus", ["Trachea", "Larynx", "Small intestine"]], ["systems", "The wave-like muscle contractions that push food through the digestive tract are called…", "Peristalsis", ["Osmosis", "Respiration", "Circulation"]], ["systems", "What is a nerve cell called?", "Neuron", ["Nephron", "Alveolus", "Villus"]], ["systems", "A quick automatic response, like pulling your hand off a hot stove, is called a…", "Reflex", ["Hormone", "Habit", "Instinct"]], ["systems", "What do white blood cells make that mark germs for destruction?", "Antibodies", ["Hormones", "Enzymes", "Platelets"]], ["systems", "Which gland, sometimes called the “master gland,” controls many other glands?", "Pituitary gland", ["Thyroid gland", "Adrenal gland", "Pancreas"]], ["systems", "Which organ makes insulin, the hormone that controls blood sugar?", "Pancreas", ["Liver", "Thyroid", "Kidney"]], ["systems", "Which glands make adrenaline, the “fight or flight” hormone?", "Adrenal glands", ["Thyroid gland", "Pituitary gland", "Salivary glands"]], ["systems", "Which tiny filtering units make up the kidneys?", "Nephrons", ["Neurons", "Alveoli", "Villi"]], ["anatomy", "How many chambers does the human heart have?", "4", ["2", "3", "6"]], ["anatomy", "Which heart chamber pumps blood out to the whole body?", "Left ventricle", ["Right ventricle", "Left atrium", "Right atrium"]], ["anatomy", "Which upper heart chambers receive blood coming into the heart?", "Atria", ["Ventricles", "Valves", "Arteries"]], ["anatomy", "What is the largest organ of the human body?", "Skin", ["Liver", "Brain", "Small intestine"]], ["anatomy", "What is the largest internal organ, which makes bile?", "Liver", ["Stomach", "Pancreas", "Lungs"]], ["anatomy", "Which small organ stores bile?", "Gallbladder", ["Pancreas", "Spleen", "Appendix"]], ["anatomy", "What is the longest bone in the human body?", "Femur", ["Tibia", "Humerus", "Spine"]], ["anatomy", "About how many bones does an adult human have?", "206", ["106", "306", "412"]], ["anatomy", "Which bone protects the brain?", "Skull (cranium)", ["Sternum", "Pelvis", "Scapula"]], ["anatomy", "What is the common name for the clavicle?", "Collarbone", ["Shoulder blade", "Kneecap", "Breastbone"]], ["anatomy", "What is the common name for the patella?", "Kneecap", ["Shinbone", "Collarbone", "Heel bone"]], ["anatomy", "What is the common name for the sternum?", "Breastbone", ["Collarbone", "Tailbone", "Shoulder blade"]], ["anatomy", "Which tough bands connect muscle to bone?", "Tendons", ["Ligaments", "Cartilage", "Nerves"]], ["anatomy", "Which tough bands connect bone to bone at a joint?", "Ligaments", ["Tendons", "Cartilage", "Muscles"]], ["anatomy", "Which smooth, flexible tissue covers the ends of bones and shapes your nose and ears?", "Cartilage", ["Marrow", "Enamel", "Ligament"]], ["anatomy", "Where in bones are blood cells made?", "Bone marrow", ["Cartilage", "Periosteum", "Joints"]], ["anatomy", "Which kind of muscle is found only in the heart?", "Cardiac muscle", ["Smooth muscle", "Skeletal muscle", "Voluntary muscle"]], ["anatomy", "Which kind of muscle lines the stomach and blood vessels and works without you thinking about it?", "Smooth muscle", ["Skeletal muscle", "Cardiac muscle", "Voluntary muscle"]], ["anatomy", "What kind of joint are the shoulder and hip?", "Ball-and-socket joints", ["Hinge joints", "Pivot joints", "Fixed joints"]], ["anatomy", "What kind of joint are the elbow and knee?", "Hinge joints", ["Ball-and-socket joints", "Pivot joints", "Gliding joints"]], ["anatomy", "Which part of the brain controls balance and coordination?", "Cerebellum", ["Cerebrum", "Brain stem", "Spinal cord"]], ["anatomy", "Which largest part of the brain handles thinking, memory and the senses?", "Cerebrum", ["Cerebellum", "Brain stem", "Medulla"]], ["anatomy", "Which part of the brain controls breathing and heartbeat?", "Brain stem", ["Cerebrum", "Cerebellum", "Pituitary"]], ["anatomy", "The windpipe is also called the…", "Trachea", ["Esophagus", "Larynx", "Bronchus"]], ["anatomy", "The voice box is also called the…", "Larynx", ["Pharynx", "Trachea", "Epiglottis"]], ["anatomy", "Which flap of tissue keeps food from going down the windpipe?", "Epiglottis", ["Uvula", "Larynx", "Diaphragm"]], ["anatomy", "Which colored part of the eye controls how much light enters?", "Iris", ["Retina", "Cornea", "Lens"]], ["anatomy", "Which layer at the back of the eye has light-sensing cells?", "Retina", ["Iris", "Cornea", "Pupil"]], ["anatomy", "Which part of the ear sends sound signals to the brain, and is shaped like a snail shell?", "Cochlea", ["Eardrum", "Ear canal", "Stirrup"]], ["anatomy", "What is the hardest substance in the human body?", "Tooth enamel", ["Bone", "Cartilage", "Fingernail"]], ["genetics", "What molecule carries genetic information?", "DNA", ["ATP", "Glucose", "Protein"]], ["genetics", "What is the shape of a DNA molecule?", "Double helix", ["Single strand", "Triple helix", "Ring"]], ["genetics", "Which scientist, a monk who studied pea plants, is called the father of genetics?", "Gregor Mendel", ["Charles Darwin", "Louis Pasteur", "Robert Hooke"]], ["genetics", "What is a section of DNA that codes for a trait called?", "Gene", ["Allele", "Chromosome", "Cell"]], ["genetics", "What are different forms of the same gene called?", "Alleles", ["Chromosomes", "Traits", "Phenotypes"]], ["genetics", "How many chromosomes are in most human body cells?", "46", ["23", "44", "48"]], ["genetics", "How many chromosomes are in a human egg or sperm cell?", "23", ["46", "12", "92"]], ["genetics", "An organism’s genetic makeup, like Bb, is its…", "Genotype", ["Phenotype", "Allele", "Pedigree"]], ["genetics", "An organism’s physical traits, like brown eyes, are its…", "Phenotype", ["Genotype", "Allele", "Chromosome"]], ["genetics", "An allele that shows up whenever it is present is…", "Dominant", ["Recessive", "Codominant", "Mutant"]], ["genetics", "An organism with two identical alleles, like BB or bb, is…", "Homozygous", ["Heterozygous", "Hybrid", "Recessive"]], ["genetics", "An organism with two different alleles, like Bb, is…", "Heterozygous", ["Homozygous", "Purebred", "Dominant"]], ["genetics", "Which chart is used to predict the possible genotypes of offspring?", "Punnett square", ["Pedigree", "Food web", "Dichotomous key"]], ["genetics", "If two Bb parents have offspring, what fraction would you expect to be bb?", "1/4", ["1/2", "3/4", "None"]], ["genetics", "A permanent change in an organism’s DNA is called a…", "Mutation", ["Adaptation", "Variation", "Trait"]], ["genetics", "Which reproduction needs only one parent and makes identical offspring?", "Asexual reproduction", ["Sexual reproduction", "Fertilization", "Pollination"]], ["ecology", "Organisms that make their own food, like plants, are called…", "Producers", ["Consumers", "Decomposers", "Predators"]], ["ecology", "Organisms that break down dead things and return nutrients to the soil are called…", "Decomposers", ["Producers", "Herbivores", "Carnivores"]], ["ecology", "An animal that eats only plants is a…", "Herbivore", ["Carnivore", "Omnivore", "Decomposer"]], ["ecology", "An animal that eats both plants and animals is an…", "Omnivore", ["Herbivore", "Carnivore", "Producer"]], ["ecology", "In a food chain, what do the arrows show?", "The direction energy flows", ["Who is bigger", "Where animals live", "Which animal is faster"]], ["ecology", "Many connected food chains in an ecosystem form a…", "Food web", ["Energy pyramid", "Population", "Biome"]], ["ecology", "About how much energy passes from one level of an energy pyramid to the next?", "About 10%", ["About 50%", "About 90%", "All of it"]], ["ecology", "What is the original source of energy for almost every ecosystem?", "The Sun", ["Soil", "Water", "Decomposers"]], ["ecology", "All the members of one species living in one area make up a…", "Population", ["Community", "Ecosystem", "Biome"]], ["ecology", "All the different populations living together in one area make up a…", "Community", ["Population", "Habitat", "Niche"]], ["ecology", "A community plus its nonliving surroundings, like water, soil and air, is an…", "Ecosystem", ["Population", "Organism", "Habitat"]], ["ecology", "Living parts of an ecosystem are called…", "Biotic factors", ["Abiotic factors", "Limiting factors", "Producers"]], ["ecology", "Nonliving parts of an ecosystem, like sunlight and temperature, are called…", "Abiotic factors", ["Biotic factors", "Consumers", "Communities"]], ["ecology", "A relationship where both species benefit, like bees and flowers, is…", "Mutualism", ["Parasitism", "Commensalism", "Competition"]], ["ecology", "A relationship where one species benefits and the other is harmed, like a tick on a dog, is…", "Parasitism", ["Mutualism", "Commensalism", "Predation"]], ["ecology", "A relationship where one species benefits and the other is not affected is…", "Commensalism", ["Mutualism", "Parasitism", "Competition"]], ["ecology", "The largest population an environment can support is its…", "Carrying capacity", ["Biodiversity", "Limiting factor", "Niche"]], ["ecology", "A large region with a typical climate and living things, like tundra or desert, is a…", "Biome", ["Habitat", "Population", "Niche"]], ["plants", "What do plants make during photosynthesis?", "Glucose and oxygen", ["Carbon dioxide and water", "Protein and fat", "Nitrogen and water"]], ["plants", "Which gas do plants take in for photosynthesis?", "Carbon dioxide", ["Oxygen", "Nitrogen", "Hydrogen"]], ["plants", "Through which tiny openings on leaves do gases enter and leave?", "Stomata", ["Xylem", "Roots", "Sepals"]], ["plants", "Which plant tissue carries water up from the roots?", "Xylem", ["Phloem", "Stomata", "Cuticle"]], ["plants", "Which plant tissue carries sugars made in the leaves to the rest of the plant?", "Phloem", ["Xylem", "Stomata", "Root hairs"]], ["plants", "The loss of water vapor through a plant’s leaves is called…", "Transpiration", ["Photosynthesis", "Germination", "Pollination"]], ["plants", "The transfer of pollen from a stamen to a pistil is called…", "Pollination", ["Germination", "Fertilization", "Transpiration"]], ["plants", "What is the male part of a flower, which makes pollen?", "Stamen", ["Pistil", "Sepal", "Ovary"]], ["plants", "What is the female part of a flower?", "Pistil", ["Stamen", "Anther", "Petal"]], ["plants", "A plant growing toward light is an example of…", "Phototropism", ["Gravitropism", "Photosynthesis", "Germination"]], ["plants", "Which plants reproduce with spores instead of seeds?", "Ferns and mosses", ["Pine trees", "Roses", "Grasses"]], ["plants", "When a seed begins to sprout, it is called…", "Germination", ["Pollination", "Fertilization", "Dormancy"]], ["evolution", "Which scientist developed the theory of evolution by natural selection?", "Charles Darwin", ["Gregor Mendel", "Carl Linnaeus", "Louis Pasteur"]], ["evolution", "Which islands did Darwin study, where finches had different beak shapes?", "Galápagos Islands", ["Hawaiian Islands", "Canary Islands", "Madagascar"]], ["evolution", "A trait that helps an organism survive in its environment is an…", "Adaptation", ["Mutation", "Extinction", "Allele"]], ["evolution", "The process where organisms better suited to their environment survive and reproduce more is…", "Natural selection", ["Artificial selection", "Asexual reproduction", "Homeostasis"]], ["evolution", "Breeding dogs or crops for traits people want is called…", "Artificial selection", ["Natural selection", "Mutation", "Adaptation"]], ["evolution", "The preserved remains or traces of ancient organisms are called…", "Fossils", ["Minerals", "Sediments", "Spores"]], ["evolution", "When the last member of a species dies, the species is…", "Extinct", ["Endangered", "Adapted", "Dormant"]], ["evolution", "Which scientist created the two-part naming system for species, like Homo sapiens?", "Carl Linnaeus", ["Charles Darwin", "Gregor Mendel", "Robert Hooke"]], ["evolution", "What is the two-part scientific naming system called?", "Binomial nomenclature", ["Dichotomous key", "Taxonomy chart", "Cladogram"]], ["evolution", "What are the two parts of a scientific name, like Homo sapiens?", "Genus and species", ["Kingdom and phylum", "Family and order", "Class and genus"]], ["evolution", "Which is the broadest classification level of these?", "Kingdom", ["Phylum", "Family", "Genus"]], ["evolution", "Which kingdom includes mushrooms, molds and yeasts?", "Fungi", ["Plants", "Protists", "Bacteria"]], ["evolution", "Amoebas and paramecia belong to which kingdom?", "Protists", ["Fungi", "Bacteria", "Animals"]], ["evolution", "Which tool uses a series of paired choices to identify an organism?", "Dichotomous key", ["Punnett square", "Food web", "Pedigree"]], ["evolution", "Animals with a backbone are called…", "Vertebrates", ["Invertebrates", "Arthropods", "Mollusks"]], ["evolution", "Which group of invertebrates has jointed legs and an exoskeleton, like insects and spiders?", "Arthropods", ["Mollusks", "Annelids", "Cnidarians"]], ["evolution", "Which group of vertebrates has feathers?", "Birds", ["Reptiles", "Amphibians", "Mammals"]], ["evolution", "Frogs, which live in water when young and on land as adults, are…", "Amphibians", ["Reptiles", "Fish", "Mammals"]], ["evolution", "Which vertebrates have hair and feed their young milk?", "Mammals", ["Birds", "Reptiles", "Amphibians"]]];   // [topic, question, answer, [3 wrong answers]]
-  var TOP = {"cells": "Cells", "systems": "Body systems", "anatomy": "Anatomy", "genetics": "Genetics", "ecology": "Ecology", "plants": "Plants", "evolution": "Classification & evolution"};
+var MythGen = (function(){
+  // [name, category, hard clues, medium clues, easy clues, Roman-name clue]; hard, medium, then the Roman name (if any), then the giveaway
+  var W = [["Nucleus", "cells", ["It is wrapped in a double membrane with pores, and a dark spot inside it makes ribosomes."], ["Bacteria do not have one, which is what makes them prokaryotes."], ["The control center of the cell, which holds its DNA."], null], ["Mitochondrion", "cells", ["It has its own small loop of DNA, which you inherit only from your mother."], ["Its folded inner membranes are called cristae."], ["The powerhouse of the cell, where cellular respiration releases energy from food."], null], ["Chloroplast", "cells", ["Stacks of disc-shaped thylakoids inside it are called grana."], ["Like the powerhouse organelle, it has its own DNA and probably came from bacteria long ago."], ["The green organelle in plant cells where photosynthesis happens."], null], ["Cell membrane", "cells", ["It is made of two layers of phospholipids, with heads that like water and tails that avoid it."], ["It is “selectively permeable,” letting some substances through but not others."], ["The thin, flexible outer boundary that controls what enters and leaves an animal cell."], null], ["Cell wall", "cells", ["In fungi it is made of chitin, the same material as insect shells."], ["In plants it is made of cellulose."], ["The stiff outer layer that supports plant cells but is missing in animal cells."], null], ["Ribosome", "cells", ["It has a large and a small subunit made of RNA and protein."], ["Thousands of them dot the rough endoplasmic reticulum."], ["The tiny structure that builds proteins."], null], ["Golgi apparatus", "cells", ["It is a stack of flattened sacs named for an Italian scientist who described it in 1898."], ["It modifies proteins and sends them off in little bubbles called vesicles."], ["The organelle that packages and ships proteins, like a cell’s post office."], null], ["Lysosome", "cells", ["Its inside is acidic, and it is common in animal cells but rare in plant cells."], ["White blood cells use many of them to destroy germs they swallow."], ["The organelle that uses enzymes to break down wastes and worn-out cell parts."], null], ["Vacuole", "cells", ["When it loses water, a plant wilts."], ["Its pressure against the cell wall keeps a plant cell firm."], ["The storage sac that holds water, especially the large central one in plant cells."], null], ["Osmosis", "cells", ["A carrot left in salt water goes limp because of it."], ["It moves water across a membrane toward the side with more dissolved substances."], ["The diffusion of water across a cell membrane."], null], ["Mitosis", "cells", ["Its stages are prophase, metaphase, anaphase and telophase."], ["It produces two daughter cells with the same number of chromosomes as the parent."], ["The process that divides a body cell into two identical cells."], null], ["Meiosis", "cells", ["It includes “crossing over,” when matching chromosomes swap pieces."], ["It produces four cells, each with half the usual number of chromosomes."], ["The process that makes egg and sperm cells."], null], ["Circulatory system", "systems", ["William Harvey showed in 1628 that it moves in one continuous loop."], ["Arteries, veins and capillaries are its pipes."], ["The body system that pumps blood through the body."], null], ["Respiratory system", "systems", ["The bronchi branch into tiny bronchioles inside it."], ["It brings oxygen into the body and removes carbon dioxide."], ["The body system that includes the lungs and windpipe."], null], ["Digestive system", "systems", ["Bile from the liver and enzymes from the pancreas help it do its job."], ["Peristalsis pushes material along its tube, which is about 30 feet long in an adult."], ["The body system that breaks food down into nutrients."], null], ["Nervous system", "systems", ["Its signals jump across tiny gaps called synapses."], ["It is divided into a central part and a peripheral part."], ["The body system made of the brain, spinal cord and nerves."], null], ["Endocrine system", "systems", ["The pituitary, called its “master gland,” sits at the base of the brain."], ["Its glands include the thyroid, the adrenals and part of the pancreas."], ["The body system that sends chemical messages called hormones through the blood."], null], ["Immune system", "systems", ["Its memory cells explain why vaccines work."], ["Its white blood cells make antibodies."], ["The body system that fights germs and disease."], null], ["Homeostasis", "anatomy", ["Your pancreas releasing insulin after a meal is an example of it."], ["Shivering when you are cold and sweating when you are hot are examples of it."], ["Keeping a stable internal environment, like a steady body temperature."], null], ["Alveoli", "anatomy", ["If they were spread flat, an adult’s would cover about half a tennis court."], ["Each is wrapped in tiny capillaries that trade gases with the air inside."], ["The tiny air sacs in the lungs where oxygen enters the blood."], null], ["Villi", "anatomy", ["Each one holds a tiny lymph vessel called a lacteal that absorbs fats."], ["They make the inner surface of the small intestine much larger."], ["Tiny finger-like bumps that line the small intestine."], null], ["Platelets", "anatomy", ["They are fragments of cells, broken off from giant cells in the bone marrow."], ["They release chemicals that build a mesh of fibrin."], ["The tiny blood cell pieces that help blood clot when you get a cut."], null], ["Red blood cells", "anatomy", ["They have no nucleus and live about 120 days."], ["They contain hemoglobin, a protein with iron."], ["The blood cells that carry oxygen."], null], ["Heart", "anatomy", ["Its natural pacemaker is called the sinoatrial node."], ["Its valves make the “lub-dub” sound."], ["The four-chambered muscular organ that pumps blood."], null], ["Liver", "anatomy", ["It is the only organ that can regrow to full size after part of it is removed."], ["It makes bile and removes toxins from the blood."], ["The largest internal organ, on the right side under the ribs."], null], ["Skin", "anatomy", ["Its outer layer is the epidermis, and the layer below is the dermis."], ["Melanin in it gives it its color."], ["The largest organ of the human body."], null], ["Femur", "anatomy", ["Its rounded head fits into a socket in the pelvis."], ["It is the strongest bone in the body."], ["The thigh bone, the longest bone in the human body."], null], ["Cerebellum", "anatomy", ["Its name means “little brain” in Latin."], ["It sits at the back of the head, below the largest part of the brain."], ["The part of the brain that controls balance and coordination."], null], ["Cerebrum", "anatomy", ["Its two hemispheres are joined by the corpus callosum."], ["Its wrinkled surface is divided into frontal, parietal, temporal and occipital lobes."], ["The largest part of the brain, which handles thinking, memory and the senses."], null], ["Trachea", "anatomy", ["It is held open by C-shaped rings of cartilage."], ["It splits into two bronchi, one for each lung."], ["The windpipe."], null], ["Retina", "anatomy", ["Its rods see in dim light, and its cones see color."], ["It has a blind spot where the optic nerve leaves the eye."], ["The light-sensing layer at the back of the eye."], null], ["Diaphragm", "anatomy", ["Hiccups happen when it suddenly twitches."], ["It flattens and moves down when you inhale."], ["The dome-shaped muscle under the lungs that helps you breathe."], null], ["Tendons", "anatomy", ["The Achilles is the largest one in the body."], ["They are made of tough collagen fibers that do not stretch much."], ["Bands of tissue that connect muscles to bones."], null], ["DNA", "genetics", ["Rosalind Franklin’s X-ray photo, called Photo 51, helped reveal its shape."], ["Its bases pair up: adenine with thymine and cytosine with guanine."], ["The double-helix molecule that carries genetic information."], null], ["Chromosome", "genetics", ["It is made of DNA wound tightly around proteins called histones."], ["Humans have 23 pairs of them in most body cells."], ["A threadlike structure in the nucleus that carries many genes."], null], ["Gene", "genetics", ["Humans have about 20,000 of them that code for proteins."], ["Different versions of it are called alleles."], ["A section of DNA that carries the instructions for a trait."], null], ["Gregor Mendel", "genetics", ["He was a monk in what is now the Czech Republic."], ["He crossed tall and short pea plants to study how traits are passed on."], ["The father of genetics."], null], ["Punnett square", "genetics", ["It was invented around 1905 by a British geneticist who studied chicken feathers."], ["Crossing Bb with Bb in it shows a 1 in 4 chance of bb."], ["The grid chart used to predict the possible genotypes of offspring."], null], ["Phenotype", "genetics", ["Two organisms with BB and Bb can have the same one."], ["It depends on both genes and the environment."], ["An organism’s physical traits, like brown eyes."], null], ["Genotype", "genetics", ["For a pea plant it might be written TT, Tt or tt."], ["It is an organism’s set of alleles for a trait."], ["An organism’s genetic makeup, as opposed to its physical traits."], null], ["Mutation", "genetics", ["Ultraviolet light and X-rays can cause it."], ["It can be harmful, helpful or have no effect at all."], ["A permanent change in an organism’s DNA."], null], ["Producer", "ecology", ["Some living near deep-sea vents use chemicals instead of sunlight."], ["It forms the base of every food chain."], ["An organism, like a plant, that makes its own food."], null], ["Decomposer", "ecology", ["Earthworms and many bacteria play this role."], ["It returns nutrients from dead things to the soil."], ["An organism, like a mushroom, that breaks down dead plants and animals."], null], ["Food web", "ecology", ["Removing one species from it, like sea otters, can cause big changes everywhere else."], ["It links many separate chains of who eats whom."], ["A diagram of all the feeding relationships in an ecosystem."], null], ["Ecosystem", "ecology", ["Ecologist Arthur Tansley named it in 1935."], ["It includes both biotic and abiotic factors."], ["A community of living things plus their nonliving surroundings."], null], ["Mutualism", "ecology", ["Clownfish and sea anemones are a famous example."], ["It is a kind of symbiosis."], ["A relationship in which both species benefit, like bees and flowers."], null], ["Parasitism", "ecology", ["Tapeworms in an intestine are an example."], ["One partner usually lives on or inside the other."], ["A relationship in which one species benefits and the other is harmed."], null], ["Biome", "ecology", ["Taiga, tundra and savanna are examples of it."], ["It is defined mostly by climate and the main kinds of plants."], ["A large region with a typical climate and living things, like a desert or rainforest."], null], ["Carrying capacity", "ecology", ["On a population graph, it is where the S-shaped curve levels off."], ["Food, water and space set its limit."], ["The largest population an environment can support."], null], ["Photosynthesis", "plants", ["Its light-independent reactions are called the Calvin cycle."], ["It turns carbon dioxide and water into glucose and oxygen."], ["The process plants use to make food from sunlight."], null], ["Stomata", "plants", ["Guard cells open and close them."], ["Most of them are on the underside of leaves."], ["Tiny openings on leaves that let gases in and out."], null], ["Xylem", "plants", ["Its dead, hollow cells make up most of the wood in a tree trunk."], ["It carries water up from the roots."], ["The plant tissue that moves water through the plant."], null], ["Phloem", "plants", ["Aphids tap into it to drink sweet sap."], ["It carries sugars from the leaves to the rest of the plant."], ["The plant tissue that moves food through the plant."], null], ["Transpiration", "plants", ["It pulls water up a tree like a straw."], ["It goes faster on hot, dry, windy days."], ["The loss of water vapor through a plant’s leaves."], null], ["Pollination", "plants", ["Wind does it for grasses and pine trees."], ["Bees, butterflies and hummingbirds do it for many flowers."], ["The transfer of pollen from a stamen to a pistil."], null], ["Phototropism", "plants", ["A hormone called auxin causes it by making cells on the shady side grow longer."], ["A houseplant on a windowsill shows it."], ["A plant growing toward light."], null], ["Charles Darwin", "evolution", ["He sailed around the world on the HMS Beagle."], ["He studied finches with different beaks on the Galápagos Islands."], ["The scientist who wrote On the Origin of Species."], null], ["Natural selection", "evolution", ["Peppered moths in England turned darker during the Industrial Revolution because of it."], ["Alfred Russel Wallace came up with the same idea at the same time as Darwin."], ["The process in which organisms better suited to their environment survive and reproduce more."], null], ["Carl Linnaeus", "evolution", ["He was a Swedish botanist of the 1700s."], ["He sorted living things into kingdoms, classes, orders, genera and species."], ["The scientist who created the two-part naming system, like Homo sapiens."], null], ["Fungi", "evolution", ["Their cell walls are made of chitin, and their threadlike bodies are called hyphae."], ["Penicillin comes from one of them."], ["The kingdom of mushrooms, molds and yeasts."], null], ["Arthropods", "evolution", ["They make up more than three-quarters of all known animal species."], ["They have jointed legs and an exoskeleton that they molt."], ["The group of invertebrates that includes insects, spiders and crabs."], null], ["Mammals", "evolution", ["The platypus and the echidna are the only ones that lay eggs."], ["They are warm-blooded and have hair or fur."], ["Vertebrates that feed their young milk."], null], ["Fossils", "evolution", ["Most of them form in sedimentary rock."], ["Amber, tar pits and ice can preserve them."], ["The preserved remains or traces of ancient living things."], null], ["Adaptation", "evolution", ["A cactus’s spines are an example: they are leaves that save water."], ["It develops over many generations through natural selection."], ["A trait that helps an organism survive in its environment."], null]];
+  var GROUP = {"cells": "a", "systems": "b", "anatomy": "b", "genetics": "c", "evolution": "c", "ecology": "d", "plants": "d"};
   function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
-  var decks = {};
-  function make(topic){
-    if (!decks[topic] || !decks[topic].length) decks[topic] = shuffle(QS.filter(function(q){ return topic === "mixed" || q[0] === topic; }));
-    var r = decks[topic].pop(), opts = shuffle([r[2]].concat(r[3]));
-    return { id: r[1], probH: esc(r[1]), ansH: esc(r[2]),
-      bigH: "<div class=\"ask\">" + esc(TOP[r[0]]) + "</div><div class=\"issue mq-q\">" + esc(r[1]) + "</div>",
-      optH: opts.map(esc), answer: opts.indexOf(r[2]), steps: "Answer: " + esc(r[2]) + "." };
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  var deck = [];
+  function make(shuffled){
+    if (!deck.length) deck = shuffle(W.slice());
+    var w = deck.pop(), name = w[0];
+    // wrong choices: the same kind of object first (gods with gods, heroes with heroes), then anything
+    var same = shuffle(W.filter(function(x){ return x !== w && x[1] === w[1]; }));
+    var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
+    var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
+    var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
+    var segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], ["For 10 points: " + pick(w[4])]), html = "";
+    var easyClue = segs[segs.length - 1].replace("For 10 points: ", "");
+    // random order: the same clues in random order, with no "For 10 points" marker
+    if (shuffled) segs = shuffle(segs.map(function(x){ return x.replace("For 10 points: ", ""); }));
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
+    segs.forEach(function(seg, si){
+      seg.split(/\s+/).forEach(function(word, wi){
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+      });
+    });
+    return { id: name, probH: esc(name), ansH: esc(name),
+      bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(easyClue) };
   }
-  return { make: make, count: QS.length };
+  return { make: make };
 })();
 /*ENDGEN*/
 
@@ -328,7 +357,7 @@ var BioGen = (function(){
   var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
   var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
 
-  var level = "mixed", clueOrder = "hard", dur = 0, state = "ready";
+  var level = "all", clueOrder = "hard", dur = 0, state = "ready";
   var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
   var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
   var roundLog = [];
@@ -360,15 +389,16 @@ var BioGen = (function(){
 
   function newProblem(){
     var p;
-    do { p = BioGen.make(level); } while (p.id === lastId);
+    do { p = MythGen.make(clueOrder === "random"); } while (p.id === lastId);
     lastId = p.id;
     return p;
   }
 
   var QN = 10, startedAt = 0;
-  function lbKey(){ return "lifesci:race:" + level; }
-  function lbLabel(){ return ({mixed: "Mixed"}[level] || {"cells": "Cells", "systems": "Body systems", "anatomy": "Anatomy", "genetics": "Genetics", "ecology": "Ecology", "plants": "Plants", "evolution": "Classification & evolution"}[level]) + ", race to 10"; }
-  function score(){ return dur ? 2 * correct - attempted : correct; }
+  function lbKey(){ return "lifesci:points" + (clueOrder === "random" ? ":hard" : ""); }
+  function lbLabel(){ return (clueOrder === "random" ? "Random order, " : "") + "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
   // Race scoring: the most right answers wins; ties go to the faster time.
   function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
   function timeScore(){ return rawSecs(); }
@@ -378,10 +408,10 @@ var BioGen = (function(){
   function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
-  function lbCmp(x, y){ return ((y.c || 0) - (x.c || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
   function lbQualifies(s, a){
     var l = lbGet();
-    return l.length < 10 || lbCmp({s: s, c: correct, t: Date.now()}, l[l.length - 1]) < 0;
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
   }
   function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
   // ----- Class leaderboard (top 5) on the start screen -----
@@ -389,7 +419,7 @@ var BioGen = (function(){
   function startBoard(){
     var box = document.getElementById("cbStart");
     if (!box) return;
-    var setting = "time-" + level + ":" + QN;
+    var setting = (clueOrder === "random" ? "pts-hard:" : "pts-all:") + QN;
     if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
     var my = ++startReq, race = /^time-/.test(setting), me = "";
     try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
@@ -399,20 +429,24 @@ var BioGen = (function(){
       box.hidden = false;
       if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
       box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
-        var sc = race ? (r.right == null ? "" : r.right + "/" + QN + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0") : r.score + " pts";
+        var sc = (r.score * 5) + " pts";
         var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
         return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
       }).join("") + "</ol>";
     }).catch(function(){ box.hidden = true; });
   }
+  // random order unlocks on this device after a round of 125 points or more
+  var HARD_KEY = "lifesci:hardUnlocked";
+  function hardUnlocked(){ try { return localStorage.getItem(HARD_KEY) === "1"; } catch(e){ return false; } }
+  function hardUI(){ var u = hardUnlocked(); $("hardSeg").hidden = !u; $("hardLock").hidden = u; }
   function renderLB(box, hi){
-    if (box === els.lbReady) startBoard();
+    if (box === els.lbReady){ startBoard(); hardUI(); }
     var l = lbGet();
     var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
     if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
     else {
       h += "<ol>" + l.map(function(r, i){
-        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.c || 0) + "/" + QN + " <small>in " + fmtTime(r.s) + "</small></span></li>";
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
       }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
     }
     box.innerHTML = h;
@@ -456,7 +490,7 @@ var BioGen = (function(){
     var box = els.classBoard;
     if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
-    var setting = "time-" + level + ":" + QN, round = {score: timeScore(), right: correct, wrong: attempted - correct}, posted = false;
+    var setting = (clueOrder === "random" ? "pts-hard:" : "pts-all:") + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
     box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
       (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
         "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
@@ -477,7 +511,7 @@ var BioGen = (function(){
       if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
       if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
       list.innerHTML = "<ol>" + top.map(function(r){
-        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.right == null ? "" : r.right + "/" + QN + " ") + "<small>in " + fmtTime(r.score) + "</small></span></li>";
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
       }).join("") + "</ol>";
     }
     cbCall({action: "top", game: GAME_ID, setting: setting})
@@ -514,8 +548,14 @@ var BioGen = (function(){
     title.textContent = "Done!";
     var miss = attempted - correct, ts = timeScore();
     els.best.className = "";
-    els.best.textContent = correct + " of " + QN + " right in " + fmtTime(ts) + ".";
-    var entry = {s: ts, c: correct, a: attempted, t: Date.now()};
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    if (points >= 125 && !hardUnlocked()){
+      try { localStorage.setItem(HARD_KEY, "1"); } catch(e){}
+      var un = document.createElement("p"); un.className = "unlocked"; un.textContent = "⭐ Random order unlocked! Pick it under “Clue order” on the start screen.";
+      els.best.parentNode.insertBefore(un, els.best.nextSibling);
+      setTimeout(function(){ un.remove(); }, 60000);
+    }
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
     if (lbQualifies(ts, attempted)){
       var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
       lbSet(l);
@@ -554,7 +594,7 @@ var BioGen = (function(){
   function reset(){
     cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
     state = "ready"; cur = null; done = []; locked = false; overAt = 0;
-    correct = 0; attempted = 0; misses = new Map(); roundLog = [];
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
     updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
   }
 
@@ -611,11 +651,14 @@ var BioGen = (function(){
   function choose(i){
     if (state !== "playing" || locked || i < 0 || i > 5) return;
     locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
     revealAll();
-    var ok = i === cur.answer;
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
     roundLog.push({p: cur, ok: ok, pick: i});
     attempted++;
-    if (ok){ correct++; plusOne(); }
+    if (ok){ correct++; plusOne("+" + gain); }
     else {
       var m = misses.get(cur.id) || {p: cur, n: 0};
       m.n++; misses.set(cur.id, m);
@@ -648,8 +691,8 @@ var BioGen = (function(){
     state = "over"; overAt = overAt || performance.now();
     renderRecap();
     cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
-    els.fRight.textContent = correct + "/" + QN;
-    els.fTried.textContent = tally();
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
     afterRound();
     var list = Array.from(misses.values()).slice(0, 12);
     els.missList.innerHTML = list.map(function(m){
