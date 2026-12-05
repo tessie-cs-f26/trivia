@@ -382,7 +382,7 @@ footer a{color:inherit}
         var r = leaderOf(d.top, /^time-/.test(g[1])), n = parseInt(g[1].split(":")[1], 10), sc;
         if (/^time-/.test(g[1])) sc = (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
         else if (g[0] === "chronology") sc = r.score + "/25";
-        else if (g[0] === "astronomy" || g[0] === "greek-myth" || g[0] === "norse-myth" || g[0] === "bible" || g[0] === "philosophers" || g[0] === "physical-geo" || g[0] === "life-science" || g[0] === "earth-science" || g[0] === "pop-music") sc = (r.score * 5) + " pts"; // stored as points / 5
+        else if (/^pts-/.test(g[1])) sc = (r.score * 5) + " pts"; // the tossup games store points / 5
         else sc = r.score + " pts";
         p.innerHTML = "🏆 Leader: <b>" + esc(r.name) + "</b> · " + sc;
       }).catch(function(){ p.remove(); }));
