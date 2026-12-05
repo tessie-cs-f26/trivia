@@ -288,20 +288,27 @@ footer a{color:inherit}
     box.hidden = false;
   }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
-  // Geography shows a leader for each topic
-  var EXTRA = {"geography.html": [["World capitals", "world:120"], ["State capitals", "states:120"], ["State nicknames", "nicknames:120"]]};
+  // Geography shows a leader for each topic; games with a hard mode show a champion for each mode
+  var EXTRA = {"geography.html": [["World capitals", "geography", "world:120"], ["State capitals", "geography", "states:120"], ["State nicknames", "geography", "nicknames:120"]],
+    "flags.html": [["Regular", "flags", "time-common:10"], ["Hard", "flags", "time-all:10"]],
+    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]]};
+  function scoreText(r, setting){
+    if (!/^time-/.test(setting)) return r.score + " pts";
+    var n = parseInt(setting.split(":")[1], 10);
+    return (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
+  }
   document.querySelectorAll("a.game").forEach(function(a){
     var multi = EXTRA[a.getAttribute("href")];
     if (multi){
       var tb = a.querySelector("span:not(.icon):not(.arrow)"); if (!tb) return;
       multi.forEach(function(m){
         var p = document.createElement("p"); p.className = "champ"; tb.appendChild(p);
-        track(fetch(URL + "?action=top&game=geography&setting=" + encodeURIComponent(m[1]))
+        track(fetch(URL + "?action=top&game=" + encodeURIComponent(m[1]) + "&setting=" + encodeURIComponent(m[2]))
           .then(function(r){ return r.json(); }).then(function(d){
             addBoard(d);
             if (!d || !d.ok || !d.top.length){ p.textContent = "🏆 " + m[0] + ": no leader yet"; return; }
-            var r = leaderOf(d.top, false);
-            p.innerHTML = "🏆 " + m[0] + ": <b>" + esc(r.name) + "</b> · " + r.score + " pts";
+            var r = leaderOf(d.top, /^time-/.test(m[2]));
+            p.innerHTML = "🏆 " + m[0] + ": <b>" + esc(r.name) + "</b> · " + scoreText(r, m[2]);
           }).catch(function(){ p.remove(); }));
       });
       return;
