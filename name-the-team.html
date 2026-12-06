@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name the Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">🏟</div>
+    <div>
+      <h1>Name the Team</h1>
+      <p class="sub">Players appear one at a time, from lesser-known to most famous. Name the team they are most associated with as soon as you know it.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>A new player appears every second and a half, from lesser-known to most famous. The first two are picked at random from a pool of lesser-known players, and the third and fourth come in random order, so the same team can play out differently each time.</li>
+      <li>The last player, marked with a ★, is the team’s most famous: a Hall of Famer or a current star.</li>
+      <li>Every player is best known for that team, even if they also played somewhere else.</li>
+      <li>You can answer at any time, and in a timed round, answering early leaves more time for other teams.</li>
+      <li>Teams come from the NFL, NBA and MLB. The six choices are always from the same league.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+    <div class="seg"><span class="seg-name" id="timeLbl">Format</span>
+      <div class="seg-btns" role="group" aria-labelledby="timeLbl" data-setting="dur">
+        <button type="button" data-v="0" aria-pressed="false">Untimed</button>
+        <button type="button" data-v="120" aria-pressed="true">2 min</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small>points · <span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Teams to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var TeamGen = (function(){
+  var NOVELS = [["Atlanta Hawks", "NBA", "NBA", ["Lou Hudson", "Kevin Willis", "Bob Pettit", "Trae Young", "Dominique Wilkins"], true, "team", ["Joe Johnson", "Steve Smith"]], ["Boston Celtics", "NBA", "NBA", ["Dave Cowens", "Sam Jones", "Bill Russell", "Jayson Tatum", "Larry Bird"], true, "team", ["Robert Parish", "Kevin McHale"]], ["Brooklyn Nets", "NBA", "NBA", ["Buck Williams", "Derrick Coleman", "Kenyon Martin", "Richard Jefferson", "Jason Kidd"], true, "team", ["Drazen Petrovic", "Brook Lopez"]], ["Charlotte Hornets", "NBA", "NBA", ["Dell Curry", "Glen Rice", "Larry Johnson", "Kemba Walker", "LaMelo Ball"], true, "team", ["Muggsy Bogues", "Gerald Wallace"]], ["Chicago Bulls", "NBA", "NBA", ["Artis Gilmore", "Horace Grant", "Derrick Rose", "Scottie Pippen", "Michael Jordan"], true, "team", ["Toni Kukoc", "Joakim Noah"]], ["Cleveland Cavaliers", "NBA", "NBA", ["Brad Daugherty", "Zydrunas Ilgauskas", "Mark Price", "Kyrie Irving", "LeBron James"], true, "team", ["Austin Carr", "Larry Nance"]], ["Dallas Mavericks", "NBA", "NBA", ["Rolando Blackman", "Derek Harper", "Michael Finley", "Luka Doncic", "Dirk Nowitzki"], true, "team", ["Mark Aguirre", "Jason Terry"]], ["Denver Nuggets", "NBA", "NBA", ["Alex English", "Dan Issel", "Carmelo Anthony", "Jamal Murray", "Nikola Jokic"], true, "team", ["David Thompson", "Fat Lever"]], ["Detroit Pistons", "NBA", "NBA", ["Bob Lanier", "Dave Bing", "Joe Dumars", "Cade Cunningham", "Isiah Thomas"], true, "team", ["Bill Laimbeer", "Ben Wallace"]], ["Golden State Warriors", "NBA", "NBA", ["Rick Barry", "Nate Thurmond", "Draymond Green", "Klay Thompson", "Stephen Curry"], true, "team", ["Chris Mullin", "Andre Iguodala"]], ["Houston Rockets", "NBA", "NBA", ["Calvin Murphy", "Ralph Sampson", "Yao Ming", "James Harden", "Hakeem Olajuwon"], true, "team", ["Rudy Tomjanovich", "Otis Thorpe"]], ["Indiana Pacers", "NBA", "NBA", ["Mel Daniels", "Roger Brown", "George McGinnis", "Tyrese Haliburton", "Reggie Miller"], true, "team", ["Rik Smits", "Jermaine O'Neal"]], ["Los Angeles Clippers", "NBA", "NBA", ["Elton Brand", "Danny Manning", "DeAndre Jordan", "Chris Paul", "Blake Griffin"], true, "team", ["Lou Williams", "Ivica Zubac"]], ["Los Angeles Lakers", "NBA", "NBA", ["Elgin Baylor", "James Worthy", "Shaquille O'Neal", "Magic Johnson", "Kobe Bryant"], true, "team", ["Jerry West", "Kareem Abdul-Jabbar"]], ["Memphis Grizzlies", "NBA", "NBA", ["Zach Randolph", "Mike Conley", "Marc Gasol", "Jaren Jackson Jr.", "Ja Morant"], true, "team", ["Tony Allen", "Shareef Abdur-Rahim"]], ["Miami Heat", "NBA", "NBA", ["Udonis Haslem", "Chris Bosh", "Bam Adebayo", "Jimmy Butler", "Dwyane Wade"], true, "team", ["Alonzo Mourning", "Tim Hardaway"]], ["Milwaukee Bucks", "NBA", "NBA", ["Sidney Moncrief", "Bob Dandridge", "Glenn Robinson", "Khris Middleton", "Giannis Antetokounmpo"], true, "team", ["Marques Johnson", "Michael Redd"]], ["Minnesota Timberwolves", "NBA", "NBA", ["Wally Szczerbiak", "Sam Mitchell", "Karl-Anthony Towns", "Anthony Edwards", "Kevin Garnett"], true, "team", ["Ricky Rubio", "Kevin Love"]], ["New Orleans Pelicans", "NBA", "NBA", ["Jrue Holiday", "CJ McCollum", "Brandon Ingram", "Anthony Davis", "Zion Williamson"], true, "team", ["Eric Gordon", "David West"]], ["New York Knicks", "NBA", "NBA", ["Earl Monroe", "Dave DeBusschere", "Walt Frazier", "Jalen Brunson", "Patrick Ewing"], true, "team", ["Willis Reed", "Bernard King"]], ["Oklahoma City Thunder", "NBA", "NBA", ["Steven Adams", "Serge Ibaka", "Russell Westbrook", "Kevin Durant", "Shai Gilgeous-Alexander"], true, "team", ["Chet Holmgren", "Jalen Williams"]], ["Orlando Magic", "NBA", "NBA", ["Nick Anderson", "Dennis Scott", "Penny Hardaway", "Paolo Banchero", "Dwight Howard"], true, "team", ["Tracy McGrady", "Hedo Turkoglu"]], ["Philadelphia 76ers", "NBA", "NBA", ["Hal Greer", "Billy Cunningham", "Julius Erving", "Joel Embiid", "Allen Iverson"], true, "team", ["Maurice Cheeks", "Moses Malone"]], ["Phoenix Suns", "NBA", "NBA", ["Alvan Adams", "Walter Davis", "Charles Barkley", "Devin Booker", "Steve Nash"], true, "team", ["Kevin Johnson", "Amar'e Stoudemire"]], ["Portland Trail Blazers", "NBA", "NBA", ["Maurice Lucas", "Terry Porter", "Bill Walton", "Clyde Drexler", "Damian Lillard"], true, "team", ["Brandon Roy", "LaMarcus Aldridge"]], ["Sacramento Kings", "NBA", "NBA", ["Mitch Richmond", "Vlade Divac", "Domantas Sabonis", "De'Aaron Fox", "Chris Webber"], true, "team", ["Peja Stojakovic", "Mike Bibby"]], ["San Antonio Spurs", "NBA", "NBA", ["George Gervin", "Manu Ginobili", "David Robinson", "Victor Wembanyama", "Tim Duncan"], true, "team", ["Tony Parker", "Sean Elliott"]], ["Toronto Raptors", "NBA", "NBA", ["Damon Stoudamire", "Pascal Siakam", "DeMar DeRozan", "Kyle Lowry", "Vince Carter"], true, "team", ["Scottie Barnes", "Jonas Valanciunas"]], ["Utah Jazz", "NBA", "NBA", ["Adrian Dantley", "Mark Eaton", "Deron Williams", "John Stockton", "Karl Malone"], true, "team", ["Pete Maravich", "Darrell Griffith"]], ["Washington Wizards", "NBA", "NBA", ["Elvin Hayes", "Gus Johnson", "Wes Unseld", "Bradley Beal", "John Wall"], true, "team", ["Gilbert Arenas", "Phil Chenier"]], ["Arizona Cardinals", "NFL", "NFL", ["Aeneas Williams", "Roger Wehrli", "Pat Tillman", "Trey McBride", "Larry Fitzgerald"], true, "team", ["Dan Dierdorf", "Adrian Wilson"]], ["Atlanta Falcons", "NFL", "NFL", ["Claude Humphrey", "Tommy Nobis", "Julio Jones", "Michael Vick", "Matt Ryan"], true, "team", ["Roddy White", "Jessie Tuggle"]], ["Baltimore Ravens", "NFL", "NFL", ["Jonathan Ogden", "Terrell Suggs", "Ed Reed", "Lamar Jackson", "Ray Lewis"], true, "team", ["Jamal Lewis", "Justin Tucker"]], ["Buffalo Bills", "NFL", "NFL", ["Andre Reed", "Bruce Smith", "Thurman Thomas", "Jim Kelly", "Josh Allen"], true, "team", ["Joe DeLamielleure", "Darryl Talley"]], ["Carolina Panthers", "NFL", "NFL", ["Steve Smith Sr.", "Julius Peppers", "Greg Olsen", "Luke Kuechly", "Cam Newton"], true, "team", ["Thomas Davis", "Jake Delhomme"]], ["Chicago Bears", "NFL", "NFL", ["Gale Sayers", "Mike Singletary", "Dick Butkus", "Mike Ditka", "Walter Payton"], true, "team", ["Brian Urlacher", "Dan Hampton"]], ["Cincinnati Bengals", "NFL", "NFL", ["Anthony Muñoz", "Ken Anderson", "Chad Johnson", "Ja'Marr Chase", "Joe Burrow"], true, "team", ["Ken Riley", "Boomer Esiason"]], ["Cleveland Browns", "NFL", "NFL", ["Ozzie Newsome", "Joe Thomas", "Otto Graham", "Myles Garrett", "Jim Brown"], true, "team", ["Lou Groza", "Bernie Kosar"]], ["Dallas Cowboys", "NFL", "NFL", ["Bob Lilly", "Tony Dorsett", "Troy Aikman", "Roger Staubach", "Emmitt Smith"], true, "team", ["Michael Irvin", "Randy White"]], ["Denver Broncos", "NFL", "NFL", ["Floyd Little", "Shannon Sharpe", "Terrell Davis", "Von Miller", "John Elway"], true, "team", ["Champ Bailey", "Steve Atwater"]], ["Detroit Lions", "NFL", "NFL", ["Lem Barney", "Joe Schmidt", "Amon-Ra St. Brown", "Calvin Johnson", "Barry Sanders"], true, "team", ["Bobby Layne", "Jahmyr Gibbs"]], ["Green Bay Packers", "NFL", "NFL", ["Ray Nitschke", "Paul Hornung", "Bart Starr", "Aaron Rodgers", "Brett Favre"], true, "team", ["Don Hutson", "Forrest Gregg"]], ["Houston Texans", "NFL", "NFL", ["Arian Foster", "Duane Brown", "Andre Johnson", "C.J. Stroud", "J.J. Watt"], true, "team", ["DeAndre Hopkins", "Matt Schaub"]], ["Indianapolis Colts", "NFL", "NFL", ["Marvin Harrison", "Edgerrin James", "Johnny Unitas", "Andrew Luck", "Peyton Manning"], true, "team", ["Reggie Wayne", "Dwight Freeney"]], ["Jacksonville Jaguars", "NFL", "NFL", ["Tony Boselli", "Jimmy Smith", "Maurice Jones-Drew", "Travis Etienne", "Trevor Lawrence"], true, "team", ["Mark Brunell", "Fred Taylor"]], ["Kansas City Chiefs", "NFL", "NFL", ["Len Dawson", "Derrick Thomas", "Tony Gonzalez", "Travis Kelce", "Patrick Mahomes"], true, "team", ["Bobby Bell", "Willie Lanier"]], ["Las Vegas Raiders", "NFL", "NFL", ["Jim Otto", "Gene Upshaw", "Howie Long", "Maxx Crosby", "Marcus Allen"], true, "team", ["Fred Biletnikoff", "Ken Stabler", "Tim Brown"]], ["Los Angeles Chargers", "NFL", "NFL", ["Lance Alworth", "Kellen Winslow", "Junior Seau", "Justin Herbert", "LaDainian Tomlinson"], true, "team", ["Dan Fouts", "Antonio Gates"]], ["Los Angeles Rams", "NFL", "NFL", ["Deacon Jones", "Merlin Olsen", "Marshall Faulk", "Kurt Warner", "Aaron Donald"], true, "team", ["Eric Dickerson", "Isaac Bruce"]], ["Miami Dolphins", "NFL", "NFL", ["Bob Griese", "Zach Thomas", "Larry Csonka", "Jason Taylor", "Dan Marino"], true, "team", ["Mark Clayton", "Paul Warfield"]], ["Minnesota Vikings", "NFL", "NFL", ["Alan Page", "Fran Tarkenton", "Cris Carter", "Justin Jefferson", "Adrian Peterson"], true, "team", ["Carl Eller", "Randall McDaniel"]], ["New England Patriots", "NFL", "NFL", ["John Hannah", "Andre Tippett", "Julian Edelman", "Rob Gronkowski", "Tom Brady"], true, "team", ["Ty Law", "Mike Haynes"]], ["New Orleans Saints", "NFL", "NFL", ["Rickey Jackson", "Willie Roaf", "Marques Colston", "Alvin Kamara", "Drew Brees"], true, "team", ["Morten Andersen", "Sam Mills"]], ["New York Giants", "NFL", "NFL", ["Frank Gifford", "Harry Carson", "Michael Strahan", "Eli Manning", "Lawrence Taylor"], true, "team", ["Phil Simms", "Tiki Barber"]], ["New York Jets", "NFL", "NFL", ["Don Maynard", "Kevin Mawae", "Curtis Martin", "Darrelle Revis", "Joe Namath"], true, "team", ["Joe Klecko", "Wesley Walker"]], ["Philadelphia Eagles", "NFL", "NFL", ["Chuck Bednarik", "Steve Van Buren", "Reggie White", "Donovan McNabb", "Jalen Hurts"], true, "team", ["Brian Dawkins", "Jason Kelce"]], ["Pittsburgh Steelers", "NFL", "NFL", ["Jack Lambert", "Mel Blount", "Troy Polamalu", "Ben Roethlisberger", "Terry Bradshaw"], true, "team", ["Lynn Swann", "Franco Harris", "Joe Greene"]], ["San Francisco 49ers", "NFL", "NFL", ["Ronnie Lott", "Frank Gore", "Steve Young", "Jerry Rice", "Joe Montana"], true, "team", ["Patrick Willis", "George Kittle"]], ["Seattle Seahawks", "NFL", "NFL", ["Steve Largent", "Walter Jones", "Richard Sherman", "Marshawn Lynch", "Russell Wilson"], true, "team", ["Cortez Kennedy", "Kenny Easley"]], ["Tampa Bay Buccaneers", "NFL", "NFL", ["Lee Roy Selmon", "Ronde Barber", "Warren Sapp", "Derrick Brooks", "Mike Evans"], true, "team", ["John Lynch", "Mike Alstott"]], ["Tennessee Titans", "NFL", "NFL", ["Earl Campbell", "Warren Moon", "Steve McNair", "Eddie George", "Derrick Henry"], true, "team", ["Bruce Matthews", "Jevon Kearse"]], ["Washington Commanders", "NFL", "NFL", ["Sammy Baugh", "Sonny Jurgensen", "John Riggins", "Joe Theismann", "Jayden Daniels"], true, "team", ["Darrell Green", "Art Monk"]], ["Arizona Diamondbacks", "MLB", "MLB", ["Luis Gonzalez", "Curt Schilling", "Paul Goldschmidt", "Corbin Carroll", "Randy Johnson"], true, "team", ["Ketel Marte", "Brandon Webb"]], ["Atlanta Braves", "MLB", "MLB", ["Warren Spahn", "Eddie Mathews", "Chipper Jones", "Ronald Acuña Jr.", "Hank Aaron"], true, "team", ["Phil Niekro", "Dale Murphy", "John Smoltz", "Tom Glavine"]], ["Baltimore Orioles", "MLB", "MLB", ["Eddie Murray", "Boog Powell", "Jim Palmer", "Brooks Robinson", "Cal Ripken Jr."], true, "team", ["Gunnar Henderson", "Adley Rutschman"]], ["Boston Red Sox", "MLB", "MLB", ["Carl Yastrzemski", "Jim Rice", "Pedro Martinez", "Ted Williams", "David Ortiz"], true, "team", ["Wade Boggs", "Dustin Pedroia"]], ["Chicago Cubs", "MLB", "MLB", ["Fergie Jenkins", "Billy Williams", "Ryne Sandberg", "Kris Bryant", "Ernie Banks"], true, "team", ["Ron Santo", "Anthony Rizzo"]], ["Chicago White Sox", "MLB", "MLB", ["Luis Aparicio", "Nellie Fox", "Paul Konerko", "Shoeless Joe Jackson", "Frank Thomas"], true, "team", ["Harold Baines", "Minnie Miñoso"]], ["Cincinnati Reds", "MLB", "MLB", ["Joe Morgan", "Tony Pérez", "Joey Votto", "Johnny Bench", "Pete Rose"], true, "team", ["Barry Larkin", "Elly De La Cruz"]], ["Cleveland Guardians", "MLB", "MLB", ["Larry Doby", "Kenny Lofton", "Jim Thome", "José Ramírez", "Bob Feller"], true, "team", ["Omar Vizquel", "Lou Boudreau"]], ["Colorado Rockies", "MLB", "MLB", ["Troy Tulowitzki", "Andrés Galarraga", "Nolan Arenado", "Larry Walker", "Todd Helton"], true, "team", ["Dante Bichette", "Charlie Blackmon"]], ["Detroit Tigers", "MLB", "MLB", ["Hank Greenberg", "Alan Trammell", "Al Kaline", "Miguel Cabrera", "Ty Cobb"], true, "team", ["Lou Whitaker", "Tarik Skubal"]], ["Houston Astros", "MLB", "MLB", ["Lance Berkman", "Roy Oswalt", "Jeff Bagwell", "Craig Biggio", "Jose Altuve"], true, "team", ["Alex Bregman", "Yordan Alvarez"]], ["Kansas City Royals", "MLB", "MLB", ["Frank White", "Bret Saberhagen", "Salvador Perez", "Bobby Witt Jr.", "George Brett"], true, "team", ["Willie Wilson", "Hal McRae"]], ["Los Angeles Angels", "MLB", "MLB", ["Garret Anderson", "Chuck Finley", "Tim Salmon", "Vladimir Guerrero", "Mike Trout"], true, "team", ["Troy Percival", "Jered Weaver"]], ["Los Angeles Dodgers", "MLB", "MLB", ["Duke Snider", "Roy Campanella", "Sandy Koufax", "Clayton Kershaw", "Jackie Robinson"], true, "team", ["Don Drysdale", "Fernando Valenzuela"]], ["Milwaukee Brewers", "MLB", "MLB", ["Cecil Cooper", "Rollie Fingers", "Paul Molitor", "Christian Yelich", "Robin Yount"], true, "team", ["Ryan Braun", "Prince Fielder"]], ["Minnesota Twins", "MLB", "MLB", ["Rod Carew", "Tony Oliva", "Harmon Killebrew", "Joe Mauer", "Kirby Puckett"], true, "team", ["Kent Hrbek", "Bert Blyleven"]], ["New York Mets", "MLB", "MLB", ["Darryl Strawberry", "Dwight Gooden", "David Wright", "Mike Piazza", "Tom Seaver"], true, "team", ["Keith Hernandez", "Jerry Koosman", "Pete Alonso"]], ["New York Yankees", "MLB", "MLB", ["Whitey Ford", "Yogi Berra", "Derek Jeter", "Aaron Judge", "Babe Ruth"], true, "team", ["Mariano Rivera", "Joe DiMaggio", "Lou Gehrig", "Mickey Mantle"]], ["Athletics (A’s)", "MLB", "MLB", ["Catfish Hunter", "Dennis Eckersley", "Mark McGwire", "Reggie Jackson", "Rickey Henderson"], true, "team", ["Dave Stewart", "Jose Canseco"]], ["Philadelphia Phillies", "MLB", "MLB", ["Richie Ashburn", "Robin Roberts", "Steve Carlton", "Bryce Harper", "Mike Schmidt"], true, "team", ["Ryan Howard", "Chase Utley"]], ["Pittsburgh Pirates", "MLB", "MLB", ["Willie Stargell", "Bill Mazeroski", "Honus Wagner", "Paul Skenes", "Roberto Clemente"], true, "team", ["Andrew McCutchen", "Ralph Kiner"]], ["San Diego Padres", "MLB", "MLB", ["Dave Winfield", "Randy Jones", "Trevor Hoffman", "Fernando Tatis Jr.", "Tony Gwynn"], true, "team", ["Manny Machado", "Jake Peavy"]], ["San Francisco Giants", "MLB", "MLB", ["Juan Marichal", "Willie McCovey", "Buster Posey", "Barry Bonds", "Willie Mays"], true, "team", ["Orlando Cepeda", "Mel Ott"]], ["Seattle Mariners", "MLB", "MLB", ["Edgar Martinez", "Félix Hernández", "Julio Rodríguez", "Ichiro Suzuki", "Ken Griffey Jr."], true, "team", ["Jay Buhner", "Cal Raleigh"]], ["St. Louis Cardinals", "MLB", "MLB", ["Bob Gibson", "Lou Brock", "Ozzie Smith", "Albert Pujols", "Stan Musial"], true, "team", ["Rogers Hornsby", "Yadier Molina"]], ["Texas Rangers", "MLB", "MLB", ["Michael Young", "Juan González", "Iván Rodríguez", "Adrián Beltré", "Nolan Ryan"], true, "team", ["Corey Seager", "Josh Hamilton"]], ["Toronto Blue Jays", "MLB", "MLB", ["Dave Stieb", "Roy Halladay", "Joe Carter", "Roberto Alomar", "Vladimir Guerrero Jr."], true, "team", ["José Bautista", "Carlos Delgado"]]];
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  var deck = [];
+  function make(){
+    if (!deck.length) deck = shuffle(NOVELS.slice());
+    var n = deck.pop(), title = n[0], author = n[1], group = n[2], hasMain = n[4], kind = n[5];
+    // the first two names shown are drawn at random from the lesser-known players (the first two plus extras)
+    var minors = shuffle(n[3].slice(0, 2).concat(n[6] || []));
+    // the third and fourth players also come in random order; the most famous is always last
+    var chars = minors.slice(0, 2).concat(shuffle(n[3].slice(2, 4)), [n[3][4]]);
+    // Wrong answers come from the same league
+    var same = shuffle(NOVELS.filter(function(x){ return x[2] === group && x[0] !== title; }));
+    var other = shuffle(NOVELS.filter(function(x){ return x[2] !== group; }));
+    var wrong = same.concat(other).slice(0, 5).map(function(x){ return x[0]; });
+    var opts = shuffle([title].concat(wrong));
+    return {
+      id: title,
+      chars: chars.map(esc),
+      probH: esc(chars[chars.length - 1]),
+      bigH: "<div class=\"ask\">Name the team</div><ol class=\"chars\">" +
+        chars.map(function(c, i){ return "<li" + (hasMain && i === chars.length - 1 ? " class=\"main\"" : "") + ">" + esc(c) + "</li>"; }).join("") + "</ol>",
+      optH: opts.map(esc), ansH: esc(title), answer: opts.indexOf(title),
+      steps: esc(title) + " (" + esc(author) + "). Players shown, from lesser-known to most famous: " + chars.map(esc).join(", ") + "."
+    };
+  }
+  return { make: make, _N: NOVELS };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All teams"};
+
+  var level = "all", dur = 120, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = TeamGen.make(); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "nametheteam:score:" + level + ":" + dur; }
+  function lbLabel(){ return LVL_NAMES[level] + ", " + DUR_NAMES[dur]; }
+  function score(){ return dur ? 2 * correct - attempted : correct; }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return (y.s - x.s) || ((y.s / Math.max(1, y.a)) - (x.s / Math.max(1, x.a))) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    if (s <= 0) return false;
+    var l = lbGet();
+    return l.length < 10 || lbCmp({s: s, a: a, t: Date.now()}, l[l.length - 1]) < 0;
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = level + ":" + dur;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = race ? (r.right == null ? "" : r.right + "/" + QN + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0") : r.score + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    if (!dur){
+      box.innerHTML = "<p class=\"lb-note\">Untimed: answer " + QN + " questions at your own pace. Best scores are kept for timed rounds.</p>";
+      return;
+    }
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + r.s + "<small> pts</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "name-the-team";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  function nameChanger(msg, name){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button");
+      inp.value = name; inp.focus(); inp.select();
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){}
+        wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+        if (n) wrap.querySelector("b").textContent = n;
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL || !dur){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = level + ":" + dur, round = {score: score(), right: correct, wrong: attempted - correct}, posted = false;
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + lbEsc(r.score) + "<small> pts</small></span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name);
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    els.best.className = "";
+    els.best.textContent = "";
+    if (!dur){
+      title.textContent = "Done!";
+      var secs = Math.round((performance.now() - startedAt) / 1000);
+      els.best.textContent = "Finished in " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + ".";
+      renderLB(els.lbOver, -1);
+      return;
+    }
+    title.textContent = "Time’s up";
+    if (lbQualifies(score(), attempted)){
+      var entry = {s: score(), a: attempted, t: Date.now()};
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent = rank === 0 ? "New personal best!" : "That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false;
+    correct = 0; attempted = 0; misses = new Map();
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  function startReveal(){
+    clearInterval(revealTimer);
+    var items = els.prob.querySelectorAll(".chars li"), shown = 0;
+    function next(){
+      if (shown > 0) items[shown - 1].classList.remove("new");
+      if (shown < items.length){ items[shown].classList.add("on", "new"); shown++; }
+      if (shown >= items.length) clearInterval(revealTimer);
+    }
+    next();
+    revealTimer = setInterval(next, 1500);
+  }
+  function revealAll(){
+    clearInterval(revealTimer);
+    els.prob.querySelectorAll(".chars li").forEach(function(li){ li.classList.add("on"); li.classList.remove("new"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    revealAll();
+    var ok = i === cur.answer;
+    attempted++;
+    if (ok){ correct++; plusOne(); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (!dur && attempted >= QN){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, ok ? 300 : 1200);
+  }
+
+  function finish(){
+    state = "over"; overAt = performance.now();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = fmtScore(score());
+    els.fTried.textContent = tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = list.length === 0;
+    els.clean.hidden = !(list.length === 0 && attempted > 0);
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>
