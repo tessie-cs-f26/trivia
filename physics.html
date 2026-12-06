@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
+.clue .w{visibility:hidden}
+.clue .w.on{visibility:visible}
+.clue .slash{color:var(--muted); font-weight:700}
+.seg-btns{flex-wrap:wrap}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.recap{margin:1rem auto 0; max-width:34rem; text-align:left}
+.recap h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.recap-list{margin:0; padding:0 0 0 1.6rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field)}
+.recap-list li{padding:.35rem .6rem .35rem .2rem; border-top:1px solid var(--line); font-size:.92rem; line-height:1.4}
+.recap-list li:first-child{border-top:0}
+.rc-q{color:var(--muted)}
+.rc-ok{color:var(--good); font-weight:700}
+.rc-bad{color:var(--bad); font-weight:700}
+.rc-fix{color:var(--good); font-weight:700}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.choice .math{font-style:normal}
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">⚛</div>
+    <div>
+      <h1>Physics</h1>
+      <p class="sub">Motion and forces, energy, waves and sound, light, electricity and magnetism, heat and matter, and famous physicists. Three clues each: buzz in as soon as you know.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>Like a quiz bowl tossup: three clues appear word by word, a hard clue and a medium clue in either order, then a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>Each answer has three hard and three medium clues, so the same one can come with different clues next time.</li>
+      <li>51 answers: 8 on motion and forces, 7 on energy and machines, 7 on waves and sound, 7 on light, 9 on electricity and magnetism, 7 on heat and matter, and 6 famous physicists. The wrong choices usually come from the same topic.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+      <li><strong>Clue order:</strong> question 1 is a warm-up: its clues run backward, giveaway first and hardest last. After that, the clues go hardest first a little more than half the time; otherwise the medium clue comes first, then the hard one, then the giveaway. “For 10 points” marks the giveaway when it comes last, and the 15 points always last through the first five words of the second clue.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small><span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Terms to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var MythGen = (function(){
+  // [name, category, hard clues, medium clues, easy clues, Roman-name clue]; hard, medium, then the Roman name (if any), then the giveaway
+  var W = [["Inertia", "mech", ["Galileo described this property by imagining a ball rolling forever on a perfectly smooth, flat surface.", "This property is why a tablecloth can be yanked out from under dishes without moving them much.", "Its name comes from a Latin word meaning “idle” or “lazy,” and this property is measured by an object’s mass."], ["Seat belts protect you because this property keeps your body moving forward when a car stops suddenly.", "Newton’s first law is often called the law of this property.", "A heavy truck has more of this property than a bicycle, so it is harder to start and stop."], ["Name this tendency of an object to keep doing what it is doing, staying at rest or moving in a straight line, unless a force acts on it."], null], ["Velocity", "mech", ["Two cars driving at 60 mph in opposite directions have the same speed but different values of this quantity.", "On a graph of position versus time, the slope gives this quantity.", "A car going around a curve at a steady 30 mph is still changing this quantity."], ["This quantity is a vector, so it needs both a size and a direction.", "Changing this quantity over time is what acceleration measures.", "A runner who finishes a lap right where she started has an average of zero for this quantity."], ["Name this quantity: speed in a given direction."], null], ["Acceleration", "mech", ["Near Earth’s surface, a falling object gains about 10 meters per second of speed every second, which is this quantity due to gravity.", "Fighter pilots wear special suits to handle this quantity, measured in “g’s.”", "In Newton’s second law, force equals mass times this quantity."], ["A car going from 0 to 60 mph in 5 seconds has a large value of this quantity.", "Hitting the brakes gives a negative value of this quantity, sometimes called deceleration.", "This quantity is measured in meters per second per second."], ["Name this quantity: how quickly an object’s velocity changes."], null], ["Friction", "mech", ["The kind of this force that acts on an object sitting still is called static, and it is usually stronger than the kind that acts on a moving object.", "Leonardo da Vinci studied this force and noticed it doesn’t depend on how much area two surfaces touch.", "Ball bearings and oil are used to reduce this force inside machines."], ["Rubbing your hands together warms them because of this force.", "Without this force, you could not walk, because your shoes would slip on the ground.", "Ice skates glide because there is very little of this force between the blade and the ice."], ["Name this force that resists the motion of two surfaces sliding against each other."], null], ["Gravity", "mech", ["Henry Cavendish measured the strength of this force between lead balls in his lab in 1798.", "This force between two objects gets four times weaker when the distance between them doubles.", "In 2015, the LIGO detectors first measured waves of this force from two colliding black holes."], ["On the Moon this force is about one-sixth as strong as on Earth.", "Without air, a hammer and a feather fall at the same rate under this force, as an astronaut showed on the Moon in 1971.", "This force keeps the planets in orbit around the Sun."], ["Name this force that pulls objects toward each other and makes things fall to the ground."], null], ["Momentum", "mech", ["In a car crash test, an airbag reduces injury by spreading out the change in this quantity over a longer time.", "When a cannon fires a ball forward, the cannon recoils backward so that this quantity is conserved.", "A 2-kilogram ball moving at 3 meters per second has 6 units of this quantity."], ["In a game of pool, this quantity passes from the cue ball to the ball it hits.", "This quantity is calculated by multiplying mass by velocity.", "A slow-moving train can have more of this quantity than a fast baseball because the train is so heavy."], ["Name this quantity, an object’s mass times its velocity, sometimes called “mass in motion.”"], null], ["Terminal velocity", "mech", ["Small insects and squirrels can survive long falls partly because this speed is so low for them.", "Raindrops reach this speed, only about 20 miles per hour, so they don’t hurt when they hit you.", "This speed is reached when the upward push of air resistance equals the downward pull of gravity."], ["A skydiver falling belly-down reaches this speed at about 120 miles per hour.", "When a skydiver opens a parachute, this speed becomes much lower.", "Once a falling object reaches this speed, it stops speeding up."], ["Name this top speed that a falling object reaches when air resistance balances its weight."], null], ["Centripetal force", "mech", ["For the Moon, this force is provided by Earth’s gravity.", "This force on a car rounding a curve comes from friction between the tires and the road.", "If the string breaks while you swing a ball in a circle, this force disappears and the ball flies off in a straight line."], ["This force always points toward the center of a circle.", "This force’s name comes from Latin words meaning “center-seeking.”", "This force keeps riders pressed into their seats on a loop-the-loop roller coaster."], ["Name this inward force that keeps an object moving in a circle."], null], ["Kinetic energy", "energy", ["Doubling a car’s speed gives it four times as much of this kind of energy.", "This kind of energy equals one-half times mass times speed squared.", "Wind turbines turn this kind of energy of moving air into electricity."], ["A bowling ball rolling down the lane has this kind of energy.", "At the bottom of a roller coaster’s first hill, the cars have the most of this kind of energy.", "This kind of energy gets its name from a Greek word meaning “moving.”"], ["Name this kind of energy that an object has because it is moving."], null], ["Potential energy", "energy", ["A stretched bow and a compressed spring store the elastic kind of this energy.", "The gravitational kind of this energy equals mass times gravity times height.", "Water held behind a dam has this kind of energy, which turns into electricity as it falls."], ["A book on a high shelf has more of this kind of energy than a book on the floor.", "At the top of a roller coaster’s first hill, the cars have the most of this kind of energy.", "Food and batteries hold a chemical kind of this energy."], ["Name this stored energy that an object has because of its position or shape."], null], ["Conservation of energy", "energy", ["German doctor Julius von Mayer and English brewer James Joule helped discover this law in the 1840s.", "A machine that would run forever without any energy input, a perpetual motion machine, would break this law.", "This law is also called the first law of thermodynamics."], ["A swinging pendulum trades potential and kinetic energy back and forth, as this law describes.", "By this law, the total energy in a closed system always stays the same.", "This law means energy can change from one form to another."], ["Name this law that says energy cannot be created or destroyed."], null], ["Work", "energy", ["By the physics meaning of this quantity, holding a heavy box still for an hour does none of it.", "This quantity is measured in joules, the same unit as energy.", "Pushing a lawn mower partly downward does less of this quantity than pushing it straight forward with the same force."], ["Lifting a 10-newton box 2 meters does 20 joules of this quantity.", "This quantity is calculated as force times distance.", "Machines like ramps and levers make this quantity easier to do, but they don’t reduce how much is needed."], ["Name this quantity in physics: using a force to move an object over a distance."], null], ["Power", "energy", ["James Watt invented the unit called horsepower to measure this quantity for steam engines.", "A 60-watt light bulb uses energy at this rate.", "One horsepower of this quantity equals about 746 watts."], ["Running up the stairs takes the same work as walking up them, but needs more of this quantity.", "This quantity is measured in watts.", "This quantity is calculated as work divided by time."], ["Name this quantity: how fast work is done or energy is used."], null], ["Lever", "energy", ["Archimedes said that if he had a place to stand and one of these simple machines long enough, he could move the Earth.", "A wheelbarrow is a second-class kind of this simple machine, with the load between the support point and the handles.", "Your forearm works as a third-class kind of this simple machine, with your elbow as the support point."], ["The fixed point that this simple machine turns on is called the fulcrum.", "Scissors are made of two of these simple machines joined together.", "A crowbar and a bottle opener are examples of this simple machine."], ["Name this simple machine, a bar that turns on a fixed point, like a seesaw."], null], ["Pulley", "energy", ["Archimedes is said to have pulled a whole ship onto shore by himself using a set of these simple machines.", "A block and tackle combines several of these simple machines to lift heavy loads with less force.", "A fixed one of these simple machines changes the direction of a force but not its size."], ["Elevators and construction cranes use these simple machines.", "Raising a flag up a flagpole uses one of these simple machines at the top.", "This simple machine has a grooved wheel."], ["Name this simple machine, a wheel with a rope running over it, used to lift things."], null], ["Frequency", "waves", ["Bats use sound with this property so high that humans cannot hear it, called ultrasound.", "In the United States, the electricity in wall outlets cycles back and forth with this property: 60 times per second.", "FM radio stations are named by this property, like 101.1 megahertz."], ["A higher value of this wave property makes a sound higher in pitch.", "This wave property is measured in hertz.", "Wave speed equals wavelength times this wave property."], ["Name this wave property: how many waves pass a point each second."], null], ["Wavelength", "waves", ["Red light has a longer value of this wave property than blue light.", "Radio waves can have values of this property longer than a football field.", "This wave property is often written with the Greek letter lambda."], ["For a wave on the ocean, this property is the distance from one crest to the next.", "When frequency goes up and speed stays the same, this wave property gets shorter.", "A slinky shows this wave property as the distance between two squeezed-together parts."], ["Name this wave property: the distance from one wave peak to the next."], null], ["Amplitude", "waves", ["The Richter scale was based on this wave property of the shaking recorded by a seismograph.", "AM radio sends its signal by changing this wave property.", "For a wave on a rope, this property is the distance from the middle line to the top of a crest."], ["A bigger value of this wave property makes a sound louder.", "This wave property shows how much energy a wave carries.", "Shaking a rope harder increases this wave property but not the frequency."], ["Name this wave property, the height of a wave."], null], ["Doppler effect", "waves", ["This effect is named for an Austrian physicist who described it in 1842.", "Astronomers use this effect, called redshift for light, to show that distant galaxies are moving away from us.", "Police radar guns use this effect to measure a car’s speed."], ["Weather radar uses this effect to see winds swirling inside a storm.", "Because of this effect, a train’s horn sounds higher as the train comes toward you.", "This effect makes a siren’s pitch drop as an ambulance passes and drives away."], ["Name this effect: a change in the pitch of a sound because its source is moving toward or away from you."], null], ["Echo", "waves", ["Ships use sonar, a kind of this sound, to measure how deep the ocean is.", "Concert halls use soft panels to cut down on this effect.", "If this sound comes back 2 seconds after you shout at a cliff, the cliff is about 340 meters away."], ["Bats find insects by listening for this kind of sound bouncing back from their prey.", "In Greek myth, a nymph with the same name as this effect could only repeat others’ words.", "Shouting in a big canyon often makes this sound."], ["Name this sound that you hear when sound bounces off a surface and comes back to you."], null], ["Decibel", "waves", ["This unit is one-tenth of a unit named for Alexander Graham Bell.", "Each increase of 10 of this unit means a sound is 10 times more intense.", "A rocket launch can reach about 180 of this unit."], ["A whisper is about 30 of this unit, and normal talking is about 60.", "Sounds above about 85 of this unit can damage your hearing over time.", "This unit measures how loud a sound is."], ["Name this unit of loudness, often written dB."], null], ["Resonance", "waves", ["Engineers added shock absorbers to London’s Millennium Bridge after crowds of walkers caused this effect and made it sway in 2000.", "Soldiers are told to break step when marching across a bridge to avoid this effect.", "A singer can shatter a wine glass by singing a note that causes this effect."], ["Pushing a swing at just the right moments makes it go higher because of this effect.", "A guitar’s hollow body uses this effect to make the strings sound louder.", "This effect happens when something is shaken at its own natural frequency."], ["Name this effect: when a vibration at just the right frequency makes an object vibrate much more strongly."], null], ["Refraction", "light", ["Snell’s law describes how much this behavior of light bends a ray.", "Mirages on a hot road happen because of this behavior of light in layers of warm air.", "Diamonds sparkle partly because this behavior of light is very strong in them."], ["A straw in a glass of water looks bent or broken because of this behavior of light.", "A prism splits white light into a rainbow because of this behavior of light.", "Eyeglass lenses work by this behavior of light."], ["Name this bending of light as it passes from one material, like air, into another, like water."], null], ["Reflection", "light", ["The law of this behavior of light says that the angle in equals the angle out.", "Periscopes use two angled mirrors and this behavior of light to see over walls.", "Fiber optic cables carry light by total internal versions of this behavior of light."], ["You can see the Moon at night because of this behavior of sunlight.", "A mirror works by this behavior of light.", "White surfaces do this behavior to most light, while black surfaces absorb it."], ["Name this behavior of light bouncing off a surface."], null], ["Electromagnetic spectrum", "light", ["James Clerk Maxwell predicted in the 1860s that visible light is just one part of this range of waves.", "Gamma rays have the shortest wavelengths in this range.", "Every part of this range travels at the same speed in empty space."], ["Visible light is only a tiny part of this range.", "Radio waves, microwaves and X-rays are all parts of this range.", "This range is often shown as a long band from low-energy to high-energy waves."], ["Name this whole range of light waves, from radio waves to gamma rays."], null], ["Speed of light", "light", ["In 1676, Ole Rømer first estimated this speed by timing the moons of Jupiter.", "In Einstein’s famous equation E = mc², the letter c stands for this speed.", "Since 1983, the meter has been defined using this speed."], ["Sunlight takes about 8 minutes to reach Earth because of this speed.", "This speed is about 186,000 miles per second.", "According to Einstein, nothing can travel faster than this speed."], ["Name this speed, about 300,000 kilometers per second, the fastest speed in the universe."], null], ["Laser", "light", ["Theodore Maiman built the first working one of these devices in 1960, using a ruby crystal.", "This device’s name is an acronym that begins “Light Amplification by Stimulated Emission.”", "Astronauts left mirrors on the Moon so scientists could bounce beams from this device off them to measure the distance."], ["Grocery store scanners use this device to read barcodes.", "Eye surgeons use this device to reshape the cornea.", "This device makes a narrow beam of light of a single color."], ["Name this device that makes a strong, focused beam of light, used in pointers and light shows."], null], ["Ultraviolet light", "light", ["This kind of light was discovered in 1801 by Johann Ritter, just past the violet end of the rainbow.", "Bees can see this kind of light, and many flowers have patterns in it that guide them to nectar.", "Black lights give off this kind of light, making some things glow."], ["The ozone layer blocks most of this kind of light from the Sun.", "Sunscreen protects your skin from this kind of light.", "This kind of light helps your skin make vitamin D."], ["Name this kind of invisible light from the Sun that causes sunburns."], null], ["Infrared", "light", ["William Herschel discovered this kind of light in 1800 with a thermometer.", "The James Webb Space Telescope sees the universe mostly in this kind of light.", "Snakes like rattlesnakes have pits that sense this kind of light from warm-blooded prey."], ["TV remote controls use beams of this kind of light.", "Night-vision and thermal cameras detect this kind of light.", "Warm objects, including people, give off this kind of light."], ["Name this kind of invisible light just beyond red, which we feel as heat."], null], ["Static electricity", "elec", ["Ancient Greeks noticed this kind of electricity when they rubbed amber with fur.", "A Van de Graaff generator builds up huge amounts of this kind of electricity.", "Gas stations warn against this kind of electricity because a spark could light the fumes."], ["Rubbing a balloon on your hair builds up this kind of electricity.", "Lightning is a giant spark of this kind of electricity.", "Shuffling across a carpet and touching a doorknob can give you a shock from this kind of electricity."], ["Name this kind of electricity: a buildup of electric charge on the surface of an object."], null], ["Electric current", "elec", ["This flow in a wire is carried by electrons, which actually move from the negative side to the positive side.", "Thomas Edison favored the direct kind of this flow, and Nikola Tesla favored the alternating kind.", "This flow is measured with an ammeter."], ["This flow is measured in amperes, or amps.", "A fuse melts and breaks a circuit if too much of this flow passes through it.", "Ohm’s law says this flow equals voltage divided by resistance."], ["Name this flow of electric charge through a wire."], null], ["Voltage", "elec", ["Alessandro Volta built the first battery in 1800, and the unit of this quantity is named after him.", "Power lines carry electricity at very high values of this quantity to lose less energy along the way.", "Ohm’s law says this quantity equals current times resistance."], ["A standard AA battery has 1.5 of this quantity’s units.", "Wall outlets in the United States give about 120 units of this quantity.", "This quantity is sometimes called electric potential difference."], ["Name this quantity, measured in volts, that pushes electric charge through a circuit."], null], ["Resistance", "elec", ["The unit of this property is shown with the Greek letter omega.", "Superconductors have none of this property when they are cooled to very low temperatures.", "A long, thin wire has more of this property than a short, thick one."], ["This property is measured in ohms.", "Toasters and old light bulbs glow because their wires have a lot of this property.", "Rubber and glass have very high values of this property."], ["Name this property of a material: how much it slows down electric current."], null], ["Parallel circuit", "elec", ["In this kind of circuit, adding more bulbs makes the battery drain faster, but each bulb stays just as bright.", "In this kind of circuit, every branch gets the same voltage.", "Adding more branches to this kind of circuit lowers its total resistance."], ["The wiring in your house is this kind of circuit.", "In this kind of circuit, current can flow along more than one path.", "In this kind of circuit, if one bulb burns out, the others stay lit."], ["Name this kind of circuit with several separate branches, the opposite of a series circuit."], null], ["Conductor", "elec", ["Silver is the best of this kind of material for electricity, but it costs too much for most wires.", "Salt water is a better one of this kind of material than pure water.", "Metals are good examples of this kind of material because they have loose electrons that move easily."], ["Copper is used in most electrical wires because it is this kind of material.", "Metal pans heat up quickly because metal is this kind of material for heat.", "This kind of material is the opposite of an insulator."], ["Name this kind of material that lets electricity or heat flow through it easily."], null], ["Magnetic field", "elec", ["Earth’s version of this field is made by swirling molten iron in the outer core.", "The aurora happens when particles from the Sun are steered by Earth’s version of this field toward the poles.", "Hans Christian Ørsted discovered in 1820 that an electric current makes one of these fields."], ["Iron filings sprinkled near a magnet line up to show the shape of this field.", "A compass needle lines up with Earth’s version of this field.", "The lines of this field run from a magnet’s north pole to its south pole."], ["Name this invisible region around a magnet where its force can be felt."], null], ["Electromagnet", "elec", ["William Sturgeon built the first one of these devices in 1824 by wrapping wire around a horseshoe of iron.", "MRI machines in hospitals use extremely strong versions of this device.", "Doorbells and speakers use this device to make parts move."], ["Junkyards use giant versions of this device to lift old cars.", "This device can be turned on and off by switching the electric current.", "You can make one of these devices by wrapping wire around a nail and connecting it to a battery."], ["Name this kind of magnet made by running electricity through a coil of wire."], null], ["Generator", "elec", ["Michael Faraday built an early one of these devices, a copper disc spinning between magnets, in 1831.", "In a dam, falling water spins a turbine connected to this device.", "This device works the opposite way from an electric motor."], ["Hospitals keep backup versions of this device running on fuel in case the power goes out.", "This device makes electricity by spinning a coil of wire near magnets.", "Hand-crank flashlights have a tiny version of this device inside."], ["Name this device that turns motion into electricity."], null], ["Conduction", "heat", ["Wool and down jackets work because air trapped in them is bad at this kind of heat transfer.", "Cooks use wooden spoons because wood is poor at this kind of heat transfer.", "Tile floors feel colder than carpet at the same temperature because tile is better at this kind of heat transfer."], ["Touching a hot stove burns you because of this kind of heat transfer.", "A metal spoon left in hot soup heats up all the way to the handle by this kind of heat transfer.", "This kind of heat transfer happens when objects touch."], ["Name this kind of heat transfer by direct contact, from one particle to the next."], null], ["Convection", "heat", ["Slow currents in Earth’s mantle that help move tectonic plates are an example of this kind of heat transfer.", "Sea breezes blow onto the beach on sunny days because of this kind of heat transfer.", "Lava lamps show this kind of heat transfer as warm blobs rise and cool blobs sink."], ["Hot-air balloons rise because of this kind of heat transfer.", "Water boiling in a pot rolls and swirls because of this kind of heat transfer.", "This kind of heat transfer happens only in liquids and gases."], ["Name this kind of heat transfer in which warm fluid rises and cool fluid sinks, forming currents."], null], ["Absolute zero", "heat", ["Scientists have cooled atoms to within a billionth of a degree of this temperature, but never reached it.", "Lord Kelvin’s temperature scale starts at this temperature.", "At this temperature, particles would have the least possible energy."], ["This temperature is about −273 degrees Celsius.", "This temperature is about −460 degrees Fahrenheit.", "This temperature is 0 on the Kelvin scale."], ["Name this coldest possible temperature."], null], ["Density", "heat", ["Archimedes is said to have used this quantity to check whether a king’s crown was pure gold.", "Osmium and iridium have the highest values of this quantity of any element.", "Water has its highest value of this quantity at about 4 degrees Celsius, so lakes freeze from the top down."], ["Ice floats because it has less of this quantity than liquid water.", "Oil floats on water because it has a lower value of this quantity.", "This quantity is calculated as mass divided by volume."], ["Name this quantity that tells how much mass is packed into a given space."], null], ["Buoyancy", "heat", ["Archimedes’ principle says this force equals the weight of the fluid an object pushes aside.", "Submarines dive and surface by filling tanks with water or air to change this force.", "Swimming in the Dead Sea is easy because its salty water gives a stronger version of this force."], ["A steel ship floats because of this force.", "Life jackets use this force to keep you afloat.", "This force pushes up on any object in water."], ["Name this upward force that a liquid or gas pushes on an object, making it float."], null], ["Pressure", "heat", ["Blaise Pascal has a unit of this quantity named after him.", "Deep-sea fish live under a huge amount of this quantity from the water above them.", "Snowshoes keep you from sinking into snow by spreading your weight to lower this quantity."], ["Your ears pop on an airplane because of changes in this quantity.", "A barometer measures this quantity in the air.", "This quantity is calculated as force divided by area."], ["Name this quantity: how much force pushes on each unit of area, like air in a tire."], null], ["Plasma", "heat", ["Scientists try to hold this state of matter with magnets in fusion reactors called tokamaks.", "The solar wind streaming out from the Sun is made of this state of matter.", "This state of matter is made of charged particles because the atoms have lost electrons."], ["Lightning heats air into this state of matter.", "Neon signs glow because the gas inside is in this state of matter.", "Most of the matter in stars is in this state."], ["Name this fourth state of matter, a super-hot gas made of charged particles, found in the Sun."], null], ["Isaac Newton", "people", ["This scientist built the first practical reflecting telescope, which used a mirror instead of a lens.", "This scientist argued with Gottfried Leibniz over who invented calculus.", "This scientist showed with prisms that white light is made of all the colors of the rainbow."], ["This scientist’s three laws of motion are the basis of mechanics.", "The unit of force is named after this scientist.", "This scientist explained gravity in his 1687 book, the Principia."], ["Name this English scientist who, according to a famous story, started thinking about gravity after seeing an apple fall."], null], ["Albert Einstein", "people", ["This scientist won the Nobel Prize for explaining the photoelectric effect, not for his most famous theory.", "In 1905, his “miracle year,” this scientist published four groundbreaking papers while working as a patent clerk.", "This scientist’s theory predicted that light bends around the Sun, which was confirmed during an eclipse in 1919."], ["This scientist came up with the theories of special and general relativity.", "In 1939 this scientist signed a letter warning President Roosevelt that Germany might build an atomic bomb.", "This scientist’s name has become a word for a genius."], ["Name this physicist famous for the equation E = mc² and his wild white hair."], null], ["Galileo Galilei", "people", ["This scientist used a ramp and rolling balls to show that falling objects speed up at a steady rate.", "A story says this scientist dropped balls of different weights from the Leaning Tower of Pisa.", "This scientist timed a swinging lamp with his pulse and found that a pendulum’s swing takes the same time whether it is wide or narrow."], ["This scientist discovered the four largest moons of Jupiter in 1610.", "This scientist was put on trial by the Church for saying Earth moves around the Sun.", "This scientist improved the telescope and used it to see mountains on the Moon."], ["Name this Italian scientist often called the father of modern physics and astronomy."], null], ["Marie Curie", "people", ["This scientist named the element polonium after her home country.", "This scientist coined the word “radioactivity.”", "This scientist’s notebooks are still so radioactive that they are kept in lead-lined boxes."], ["This scientist discovered the elements polonium and radium with her husband Pierre.", "This scientist was the first woman to win a Nobel Prize.", "This scientist is the only person to win Nobel Prizes in two different sciences, physics and chemistry."], ["Name this Polish-French scientist famous for her research on radioactivity."], null], ["Michael Faraday", "people", ["This scientist started out as a bookbinder’s apprentice with little schooling.", "This scientist began the Royal Institution’s Christmas Lectures for young people.", "A metal cage that blocks electric fields is named after this scientist."], ["This scientist discovered that moving a magnet through a coil of wire makes an electric current.", "This scientist built the first electric motor in 1821.", "Einstein kept a picture of this scientist on his study wall."], ["Name this English scientist whose discovery of electromagnetic induction made electric generators possible."], null], ["Nikola Tesla", "people", ["The SI unit of magnetic field strength is named after this inventor.", "This inventor built a giant tower on Long Island, New York, hoping to send power without wires.", "This inventor briefly worked for Thomas Edison before they became rivals."], ["This inventor’s alternating current system won the “war of the currents.”", "This inventor’s AC power was used at Niagara Falls to light the city of Buffalo.", "An electric car company is named after this inventor."], ["Name this Serbian-American inventor famous for alternating current and the coil that makes giant sparks."], null]];
+  var GROUP = {"mech": "a", "energy": "a", "waves": "b", "light": "b", "elec": "c", "heat": "d", "people": "e"};
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  var deck = [];
+  function make(warmup){
+    if (!deck.length) deck = shuffle(W.slice());
+    var w = deck.pop(), name = w[0];
+    // wrong choices: the same kind of object first (gods with gods, heroes with heroes), then anything
+    var same = shuffle(W.filter(function(x){ return x !== w && x[1] === w[1]; }));
+    var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
+    var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
+    var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
+    function tenPts(e){ return /^Name th/.test(e) ? "For 10 points, n" + e.slice(1) : "For 10 points: " + e; } // "Name this ..." giveaways read "For 10 points, name this ..."
+    var easy0 = pick(w[4]), segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], [tenPts(easy0)]), html = "";
+    var easyClue = easy0.replace(/^Name (this|these) /, ""); easyClue = easyClue.charAt(0).toUpperCase() + easyClue.slice(1);
+    // clue order: question 1 is a warm-up that starts with the giveaway (easy-medium-hard);
+    // after that, 5 in 9 go hard-medium-easy and 4 in 9 go medium-hard-easy ("For 10 points" marks the giveaway when it is last)
+    if (warmup) segs = segs.map(function(x){ return x.replace("For 10 points: ", "").replace(/^For 10 points, n/, "N"); }).reverse();
+    else if (Math.random() < 4 / 9){ var t0 = segs[0]; segs[0] = segs[1]; segs[1] = t0; }
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
+    segs.forEach(function(seg, si){
+      seg.split(/\s+/).forEach(function(word, wi){
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+      });
+    });
+    return { id: name, probH: esc(name), ansH: esc(name),
+      bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(easyClue) };
+  }
+  return { make: make };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
+
+  var level = "all", clueOrder = "hard", dur = 0, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+  var roundLog = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = MythGen.make(attempted === 0); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "physics:points"; }
+  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
+  // Race scoring: the most right answers wins; ties go to the faster time.
+  function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
+  function timeScore(){ return rawSecs(); }
+  function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    var l = lbGet();
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = "pts-all:" + QN;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = (r.score * 5) + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "physics";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  function nameChanger(msg, name){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button");
+      inp.value = name; inp.focus(); inp.select();
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){}
+        wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+        if (n) wrap.querySelector("b").textContent = n;
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name);
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    title.textContent = "Done!";
+    var miss = attempted - correct, ts = timeScore();
+    els.best.className = "";
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
+    if (lbQualifies(ts, attempted)){
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent += rank === 0 ? " New personal best!" : " That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false; overAt = 0;
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  // Words appear 5 per second, with a 1 second pause before each new clue (at each "/")
+  function startReveal(){
+    clearTimeout(revealTimer);
+    var items = els.prob.querySelectorAll(".clue .w"), shown = 0;
+    function next(){
+      if (shown >= items.length) return;
+      items[shown].classList.add("on"); shown++;
+      if (shown < items.length) revealTimer = setTimeout(next, items[shown].classList.contains("pause") ? 1000 : 200);
+    }
+    next();
+  }
+  function revealAll(){
+    clearTimeout(revealTimer);
+    els.prob.querySelectorAll(".clue .w").forEach(function(w){ w.classList.add("on"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
+    revealAll();
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
+    roundLog.push({p: cur, ok: ok, pick: i});
+    attempted++;
+    if (ok){ correct++; plusOne("+" + gain); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    var last = !dur && attempted >= QN;
+    if (last) overAt = performance.now(); // the race clock stops at the last answer
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (last){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, last ? 2000 : (ok ? 300 : 1200)); // pause 2 seconds on the last question so the result can be seen
+  }
+
+  function renderRecap(){
+    var box = document.getElementById("recap"); if (!box) return; // (no recap in trivia races)
+    box.innerHTML = "<h3>Your round</h3><ol class=\"recap-list\">" + roundLog.map(function(d){
+      return "<li>" + (d.ok ? "<span class=\"rc-ok\">✓ " + d.p.ansH + "</span>"
+        : "<span class=\"rc-bad\">✗ <s>" + d.p.optH[d.pick] + "</s></span> <span class=\"rc-fix\">" + d.p.ansH + "</span>") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function finish(){
+    state = "over"; overAt = overAt || performance.now();
+    renderRecap();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = true; // trivia races show only the leaderboards, no review list
+    els.clean.hidden = true;
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else if (setting === "order") clueOrder = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>
