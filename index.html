@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trivia Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f3ec; --ink:#1b1f3b; --muted:#666a85; --line:#e2ddcf; --field:#ffffff;
+  --stage:#1b1f3b; --stage-ink:#fdf8ea; --gold:#e9b414; --red:#d9483b;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11142a; --ink:#f1efe6; --muted:#a3a6c2; --line:#2a2f52; --field:#1a1e3b;
+    --stage:#0a0c1c; --stage-ink:#fdf8ea; --gold:#f2c230; --red:#ff6f61;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11142a; --ink:#f1efe6; --muted:#a3a6c2; --line:#2a2f52; --field:#1a1e3b;
+  --stage:#0a0c1c; --stage-ink:#fdf8ea; --gold:#f2c230; --red:#ff6f61;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{
+  margin:0; min-height:100%; background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height:1.45;
+}
+.stage{background:var(--stage); color:var(--stage-ink); padding:2.4rem 1.25rem 2.6rem; text-align:center; position:relative; overflow:hidden}
+.stage::before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+  background-image:radial-gradient(var(--gold) 1.2px, transparent 1.6px);
+  background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(to bottom, #000, transparent 85%);
+  mask-image:linear-gradient(to bottom, #000, transparent 85%);
+}
+.stage > *{position:relative}
+.kicker{display:inline-block; font-size:.8rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--stage); background:var(--gold); padding:.25rem .7rem; border-radius:999px}
+h1{
+  margin:.7rem 0 0; font-family:"Bricolage Grotesque", "Lexend", system-ui, sans-serif; font-weight:800;
+  font-size:clamp(2.6rem, 11vw, 4rem); line-height:1; letter-spacing:-.02em;
+}
+h1 span{color:var(--gold)}
+.tag{margin:.7rem auto 0; max-width:28rem; color:#c9c7d8}
+.app{max-width:40rem; margin:0 auto; padding:1.75rem 1.25rem 3rem}
+.section{margin:0 0 .7rem; font-size:1rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted)}
+.games{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.9rem}
+.game{
+  display:flex; gap:1rem; align-items:center; text-decoration:none; color:inherit;
+  background:var(--field); border:2px solid var(--line); border-radius:16px; padding:1rem 1.1rem;
+  box-shadow:0 3px 0 var(--line);
+}
+.game:hover{border-color:var(--gold); box-shadow:0 3px 0 var(--gold)}
+.game:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+.icon{
+  flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--stage); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; font-size:1.6rem;
+}
+.game h2{margin:0; font-size:1.25rem}
+.game p{margin:.2rem 0 0; color:var(--muted); font-size:.92rem}
+.arrow{margin-left:auto; color:var(--red); font-size:1.4rem; flex:none}
+.soon{margin:1.25rem 0 0; color:var(--muted); font-size:.9rem; text-align:center}
+footer{margin-top:2rem; padding-top:.9rem; border-top:1px solid var(--line); font-size:.88rem; color:var(--muted); text-align:center}
+footer a{color:inherit}
+.champ{font-size:.85rem; margin:.3rem 0 0; opacity:.9}
+.namebox{border:1.5px solid var(--line, #e2ddcf); border-radius:14px; padding:.8rem 1rem; margin:0 0 1.2rem; background:var(--field, #fff)}
+.namebox label{display:block; font-weight:700; margin-bottom:.4rem}
+.namerow{display:flex; gap:.5rem}
+.namerow input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.5rem .9rem; border:1.5px solid var(--line, #e2ddcf); border-radius:999px; background:transparent; color:inherit}
+.namerow button{font:inherit; font-weight:700; color:#fff; background:#3a6fd0; border:0; border-radius:999px; padding:.5rem 1.2rem; cursor:pointer}
+.namenote{font-size:.85rem; opacity:.75; margin:.4rem 0 0}
+.tpbox{border:2px solid var(--line, #e2ddcf); border-radius:16px; padding:.8rem 1rem; margin:0 0 1.2rem; background:var(--field, #fff)}
+.tpbox h2{font-size:1.05rem; margin:0 0 .4rem}
+.tpbox ol{list-style:none; margin:0; padding:0}
+.tpbox li{display:flex; gap:.6rem; align-items:baseline; padding:.25rem 0; border-top:1px solid var(--line, #e2ddcf); font-size:1.05rem}
+.tpbox li:first-child{border-top:0}
+.tpbox .m{width:1.6rem; text-align:center; font-weight:700; opacity:.85} .tpbox .n{flex:1; font-weight:700} .tpbox .p{font-weight:700}
+.tpbox ol.mine{margin-top:.35rem; padding-top:.35rem; border-top:2px dashed var(--line, #e2ddcf)}
+.tpbox li.me .n{color:var(--rod)}
+.tpnote{font-size:.8rem; opacity:.75; margin:.4rem 0 0}
+</style>
+</head>
+<body>
+<header class="stage">
+  <span class="kicker">Quiz time</span>
+  <h1>Trivia <span>Games</span></h1>
+  <p class="tag">Quick rounds to test what you know. Play timed to beat your best score, or untimed at your own pace.</p>
+</header>
+
+<main class="app">
+  <section class="tpbox" id="tpBox" hidden></section>
+  <div class="namebox">
+    <label for="who">Your name for the class leaderboards</label>
+    <div class="namerow"><input id="who" type="text" maxlength="15" autocomplete="off" placeholder="First name + last initial"><button type="button" id="whoSave">Save</button></div>
+    <p class="namenote" id="whoNote">Saved on this device, so every game fills it in for you.</p>
+  </div>
+  <h2 class="section">General knowledge</h2>
+  <ul class="games">
+    <li><a class="game" href="ms-trivia.html">
+      <span class="icon" aria-hidden="true">💡</span>
+      <span><h2>Middle School Trivia</h2><p>Race through 20 of 200 quick-fire questions weighted like NAQT middle school quiz bowl.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+
+  <h2 class="section" style="margin-top:2rem">Science</h2>
+  <ul class="games">
+    <li><a class="game" href="elements.html">
+      <span class="icon" aria-hidden="true">⚗️</span>
+      <span><h2>Elements</h2><p>The periodic table: names, symbols and atomic numbers. The 45 most-studied elements, then all 118.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="life-science.html">
+      <span class="icon" aria-hidden="true">🧬</span>
+      <span><h2>Life Science</h2><p>Middle school biology: cells, body systems, anatomy, genetics, ecology, plants and evolution, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="earth-science.html">
+      <span class="icon" aria-hidden="true">🌋</span>
+      <span><h2>Earth Science</h2><p>Rocks, Earth’s layers, plate tectonics, volcanoes, weather, the water cycle and Earth’s history, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="physics.html">
+      <span class="icon" aria-hidden="true">⚛</span>
+      <span><h2>Physics</h2><p>Motion, energy, waves, light, electricity and heat, plus famous physicists, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="astronomy.html">
+      <span class="icon" aria-hidden="true">🔭</span>
+      <span><h2>Astronomy</h2><p>Planets, moons, dwarf planets, stars, comets, constellations and missions, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="qb-math.html">
+      <span class="icon" aria-hidden="true">🧮</span>
+      <span><h2>Quiz Bowl Math</h2><p>Quick computation problems like NAQT math tossups, with new numbers every time. Keep a pencil and scratch paper handy.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+
+  <h2 class="section" style="margin-top:2rem">History</h2>
+  <ul class="games">
+    <li><a class="game" href="chronology.html">
+      <span class="icon" aria-hidden="true">⏳</span>
+      <span><h2>Chronology</h2><p>Place 25 world history events in order on a timeline. One wrong placement ends the game.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="great-people.html">
+      <span class="icon" aria-hidden="true">🏛</span>
+      <span><h2>100 Famous People</h2><p>Michael Hart’s 100 most influential people in history: name each from three tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="who-won.html">
+      <span class="icon" aria-hidden="true">★</span>
+      <span><h2>Who Won?</h2><p>Name the winner of each U.S. presidential election from 1796 to 2024, given the year and a major issue.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="presidents.html">
+      <span class="icon" aria-hidden="true">🏛</span>
+      <span><h2>Name the President</h2><p>Read a year’s major events, from 1789 to 2026, and name the president.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="amendments.html">
+      <span class="icon" aria-hidden="true">📜</span>
+      <span><h2>Constitutional Amendments</h2><p>All 27 amendments: match each number to what it does.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="politicians.html">
+      <span class="icon" aria-hidden="true">🎙</span>
+      <span><h2>Name the Political Leader</h2><p>Name today’s world leaders, top U.S. cabinet members, governors, and members of Congress.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="philosophers.html">
+      <span class="icon" aria-hidden="true">🤔</span>
+      <span><h2>Philosophers</h2><p>From Socrates and Confucius to Kant and Camus: name the thinker from three tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+
+  <h2 class="section" style="margin-top:2rem">Literature</h2>
+  <ul class="games">
+    <li><a class="game" href="name-the-work.html">
+      <span class="icon" aria-hidden="true">❦</span>
+      <span><h2>Name the Work</h2><p>Characters appear one at a time, from minor to major. Name the novel, play, or poem as fast as you can.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="authors-works.html">
+      <span class="icon" aria-hidden="true">✒</span>
+      <span><h2>Authors &amp; Works</h2><p>Name the author of a famous work, or pick the work from its author and a one-sentence summary.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="lit-leadins.html">
+      <span class="icon" aria-hidden="true">📖</span>
+      <span><h2>Lit Lead-ins</h2><p>Quiz bowl clues appear word by word, hardest first. Name the work as fast as you can.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="young-reader.html">
+      <span class="icon" aria-hidden="true">📚</span>
+      <span><h2>Young Reader Lit</h2><p>98 children’s and young adult classics: name the book from clues, the author, or a character’s book.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+  <h2 class="section" style="margin-top:2rem">Mythology &amp; Religion</h2>
+  <ul class="games">
+    <li><a class="game" href="greek-myth.html">
+      <span class="icon" aria-hidden="true">🏺</span>
+      <span><h2>Greek Mythology</h2><p>Gods, Titans, heroes, monsters and places from the myths, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="norse-myth.html">
+      <span class="icon" aria-hidden="true">🔨</span>
+      <span><h2>Norse Mythology</h2><p>Odin, Thor, Loki, giants, monsters, heroes and the nine worlds, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="bible.html">
+      <span class="icon" aria-hidden="true">📜</span>
+      <span><h2>Bible Stories</h2><p>People, places and events from the Hebrew Bible and the New Testament, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+
+  <h2 class="section" style="margin-top:2rem">Geography</h2>
+  <ul class="games">
+    <li><a class="game" href="world-capitals.html">
+      <span class="icon" aria-hidden="true">🌍</span>
+      <span><h2>World Capitals</h2><p>Name the capital of a country, or the country with a given capital.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="state-capitals.html">
+      <span class="icon" aria-hidden="true">🗺</span>
+      <span><h2>State Capitals</h2><p>Name the capital of a U.S. state, or the state with a given capital.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="state-nicknames.html">
+      <span class="icon" aria-hidden="true">⭐</span>
+      <span><h2>State Nicknames</h2><p>Match U.S. states to their nicknames, in both directions.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="flags.html">
+      <span class="icon" aria-hidden="true">🏳️</span>
+      <span><h2>Flags of the World</h2><p>Name the country from its flag: the 50 most recognized, then all 196 and practice by continent.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="physical-geo.html">
+      <span class="icon" aria-hidden="true">🏔️</span>
+      <span><h2>Physical Geography</h2><p>Oceans, rivers, lakes, mountains, ranges and deserts, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+  <h2 class="section" style="margin-top:2rem">Arts</h2>
+  <ul class="games">
+    <li><a class="game" href="art.html">
+      <span class="icon" aria-hidden="true">🎨</span>
+      <span><h2>Art Trivia</h2><p>Famous paintings, sculptures, and buildings. Name who made each one.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="music.html">
+      <span class="icon" aria-hidden="true">🎼</span>
+      <span><h2>Music Trivia</h2><p>Famous operas, symphonies, ballets, and musicals. Name who composed each one.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="instruments.html">
+      <span class="icon" aria-hidden="true">🎺</span>
+      <span><h2>Instrument Families</h2><p>Sort the instruments of the orchestra into woodwind, brass, string or percussion as fast as you can.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="pop-music.html">
+      <span class="icon" aria-hidden="true">🎤</span>
+      <span><h2>Pop Music</h2><p>Today’s Grammy winners and chart-toppers plus the classics, with tossup clues.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+  <h2 class="section" style="margin-top:2rem">Sports</h2>
+  <ul class="games">
+    <li><a class="game" href="sports.html">
+      <span class="icon" aria-hidden="true">🏆</span>
+      <span><h2>Sports Trivia</h2><p>Recent champions of the NFL, NBA, MLB, NHL and WNBA, plus 2026’s World Cup, majors and Winter Olympics.</p></span>
+    <li><a class="game" href="name-the-team.html">
+      <span class="icon" aria-hidden="true">🏟</span>
+      <span><h2>Name the Team</h2><p>Players appear one at a time, from lesser-known to most famous. Name their NFL, NBA or MLB team as fast as you can.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+  </ul>
+  <p class="soon">More categories coming soon.</p>
+
+  <footer><a href="https://tessie-cs-f26.github.io/math/">Looking for math practice? Go to the math games.</a></footer>
+</main>
+<script src="scores-config.js"></script>
+<script>
+(function(){
+  // ----- the current leader of each game (its default setting), from the class leaderboard -----
+  var URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  if (!URL) return;
+  var GAMES = {
+    "who-won.html": ["who-won", "all:120"], "presidents.html": ["presidents", "all:120"],
+    "politicians.html": ["politicians", "all:120"], "amendments.html": ["amendments", "all:120"],
+    "chronology.html": ["chronology", "all:25"], "great-people.html": ["great-people", "pts-all:10"],
+    "ms-trivia.html": ["ms-trivia", "time-all:20"], "name-the-work.html": ["name-the-work", "all:120"], "name-the-team.html": ["name-the-team", "all:120"],
+    "authors-works.html": ["authors-works", "all:120"], "lit-leadins.html": ["lit-leadins", "time-all:10"],
+    "world-capitals.html": ["geography", "world:120"], "state-capitals.html": ["geography", "states:120"], "state-nicknames.html": ["geography", "nicknames:120"], "elements.html": ["elements", "time-mixed-common:10"], "life-science.html": ["life-science", "pts-all:10"], "earth-science.html": ["earth-science", "pts-all:10"], "physics.html": ["physics", "pts-all:10"], "astronomy.html": ["astronomy", "pts-all:10"], "greek-myth.html": ["greek-myth", "pts-all:10"], "norse-myth.html": ["norse-myth", "pts-all:10"], "bible.html": ["bible", "pts-all:10"], "philosophers.html": ["philosophers", "pts-all:10"], "physical-geo.html": ["physical-geo", "pts-all:10"], "pop-music.html": ["pop-music", "pts-all:10"], "flags.html": ["flags", "time-common:10"], "sports.html": ["sports", "time-all:10"], "young-reader.html": ["young-reader", "time-mixed:10"], "art.html": ["art", "all:120"], "music.html": ["music", "all:120"], "instruments.html": ["instruments", "time-all:10"], "qb-math.html": ["qb-math", "time-mixed:10"]
+  };
+  // the leader: the best score; if several tie, the one who got it most recently
+  function leaderOf(top, race){
+    var best = top[0];
+    top.forEach(function(r){
+      // a tie: same right and same time in a race; same score and same accuracy otherwise
+      var acc = function(x){ return x.wrong == null ? 0 : x.right / Math.max(1, x.right + x.wrong); };
+      var tie = r.score === top[0].score && (race ? r.right === top[0].right : acc(r) === acc(top[0]));
+      if (tie && (r.t || 0) > (best.t || 0)) best = r;
+    });
+    return best;
+  }
+  // ----- trivia points: 8 for 1st, 5 for 2nd, 3 for 3rd, 2 for 4th, 1 for 5th on each leaderboard -----
+  var tally = {}, pending = 0;
+  function addBoard(d){
+    if (!d || !d.ok || !d.top) return;
+    d.top.slice(0, 5).forEach(function(r, i){
+      var key = String(r.name).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+      if (!tally[key]) tally[key] = {name: r.name, pts: 0};
+      tally[key].pts += [8, 5, 3, 2, 1][i];
+    });
+  }
+  function track(pr){
+    pending++;
+    pr.then(function(){}, function(){}).then(function(){ if (--pending === 0) showPoints(); });
+    return pr;
+  }
+  function showPoints(){
+    var box = document.getElementById("tpBox"); if (!box) return;
+    var all = Object.keys(tally).map(function(k){ return tally[k]; }).sort(function(a, b){ return (b.pts - a.pts) || a.name.localeCompare(b.name); });
+    if (!all.length){ box.hidden = true; return; }
+    // rank with ties (tied players share a place)
+    var rank = 0, prev = null;
+    all.forEach(function(r, i){ if (r.pts !== prev){ rank = i; prev = r.pts; } r.rank = rank; });
+    // the top ten, plus anyone tied with tenth place
+    var cut = all.length > 10 ? all[9].pts : -1;
+    var shown = all.filter(function(r, i){ return i < 10 || r.pts === cut; });
+    // this device's saved name, so a student outside the top ten still sees their own total
+    var myName = ""; try { myName = (localStorage.getItem("trivia:name") || "").trim(); } catch(e){}
+    var me = tpNorm(myName), medals = ["🥇", "🥈", "🥉"];
+    function row(r){
+      var m = r.rank == null ? "–" : (medals[r.rank] || String(r.rank + 1));
+      return "<li" + (me && tpNorm(r.name) === me ? " class=\"me\"" : "") + "><span class=\"m\">" + m + "</span><span class=\"n\">" + esc(r.name) + "</span><span class=\"p\">" + r.pts + " pts</span></li>";
+    }
+    var html = "<h2>Trivia points leaders</h2><ol>" + shown.map(row).join("") + "</ol>";
+    if (me && !shown.some(function(r){ return tpNorm(r.name) === me; })){
+      var mine = all.filter(function(r){ return tpNorm(r.name) === me; })[0] || {name: myName, pts: 0, rank: null};
+      html += "<ol class=\"mine\">" + row(mine) + "</ol>";
+    }
+    box.innerHTML = html + "<p class=\"tpnote\">Points for placing in each game’s class top 5: 1st 8, 2nd 5, 3rd 3, 4th 2, 5th 1.</p>";
+    box.hidden = false;
+  }
+  function tpNorm(n){ return String(n).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); }
+  window.tpRefresh = function(){ if (pending === 0) showPoints(); };
+  var LOCAL = {
+    "great-people.html": ["points", "greatpeople:points"],
+    "life-science.html": ["points", "lifesci:points"],
+    "earth-science.html": ["points", "earthsci:points"],
+    "physics.html": ["points", "physics:points"],
+    "astronomy.html": ["points", "astronomy:points"],
+    "greek-myth.html": ["points", "greekmyth:points"],
+    "norse-myth.html": ["points", "norsemyth:points"],
+    "bible.html": ["points", "bible:points"],
+    "philosophers.html": ["points", "philosophers:points"],
+    "physical-geo.html": ["points", "physgeo:points"],
+    "pop-music.html": ["points", "popmusic:points"],
+    "who-won.html": ["score", "whowon:score:all:120"],
+    "presidents.html": ["score", "presidents:score:all:120"],
+    "politicians.html": ["score", "politicians:score:all:120"],
+    "amendments.html": ["score", "amendments:score:all:120"],
+    "name-the-work.html": ["score", "namethework:score:all:120"],
+    "name-the-team.html": ["score", "nametheteam:score:all:120"],
+    "authors-works.html": ["score", "authorsworks:score:all:120"],
+    "art.html": ["score", "art:score:all:120"],
+    "music.html": ["score", "music:score:all:120"],
+    "world-capitals.html": ["score", "geography:score:world:120"],
+    "state-capitals.html": ["score", "geography:score:states:120"],
+    "state-nicknames.html": ["score", "geography:score:nicknames:120"],
+    "chronology.html": ["of", "chronology:list25", 25],
+    "ms-trivia.html": ["race", "mstrivia:race20", 20],
+    "lit-leadins.html": ["race", "litleadins:race", 10],
+    "sports.html": ["race", "sports:race", 10],
+    "young-reader.html": ["race", "youngreader:race:mixed", 10],
+    "instruments.html": ["race", "instruments:race", 10],
+    "qb-math.html": ["race", "qbmath:race:mixed", 10]
+  };
+  var LOCAL_EXTRA = {"flags.html": [["race", "flags:race:common", 10], ["race", "flags:race:all", 10]],
+    "elements.html": [["race", "elements:race:mixed:common", 10], ["race", "elements:race:mixed:all", 10]]};
+  // ----- your personal best (saved on this device) to the right of each champ's score; hidden when you are the champ -----
+  function pbNorm(n){ return String(n).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); }
+  function pbMe(){ try { return pbNorm(localStorage.getItem("trivia:name") || ""); } catch(e){ return ""; } }
+  function pbList(key){ try { var a = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function pbTime(s){ s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function pbText(spec){
+    if (!spec) return "";
+    var l = pbList(spec[1]).filter(function(r){ return r && typeof r.s === "number"; }), kind = spec[0];
+    if (!l.length) return "";
+    if (kind === "race"){ l.sort(function(x, y){ return ((y.c || 0) - (x.c || 0)) || (x.s - y.s); }); return (l[0].c || 0) + "/" + spec[2] + " in " + pbTime(l[0].s); }
+    if (kind === "points"){ l.sort(function(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s); }); return (l[0].p || 0) + " pts"; }
+    l.sort(function(x, y){ return y.s - x.s; });
+    if (kind === "of") return l[0].s + "/" + spec[2];
+    return (l[0].s < 0 ? "−" + (-l[0].s) : l[0].s) + " pts";
+  }
+  function pbTail(p, spec, champName){
+    var t = pbText(spec); if (!t || (champName && pbNorm(champName) === pbMe())) return;
+    var s = document.createElement("span"); s.className = "pb"; s.innerHTML = " · ⭐ Your best: <b>" + t + "</b>"; p.appendChild(s);
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  // games with a hard mode show a champion for each mode
+  var EXTRA = {"flags.html": [["Regular", "flags", "time-common:10"], ["Hard", "flags", "time-all:10"]],
+    "elements.html": [["Regular", "elements", "time-mixed-common:10"], ["Hard", "elements", "time-mixed-all:10"]]};
+  function scoreText(r, setting){
+    if (/^pts-/.test(setting)) return (r.score * 5) + " pts"; // the tossup games store points / 5
+    if (!/^time-/.test(setting)) return r.score + " pts";
+    var n = parseInt(setting.split(":")[1], 10);
+    return (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
+  }
+  document.querySelectorAll("a.game").forEach(function(a){
+    var multi = EXTRA[a.getAttribute("href")];
+    if (multi){
+      var tb = a.querySelector("span:not(.icon):not(.arrow)"); if (!tb) return;
+      multi.forEach(function(m, mi){
+        var p = document.createElement("p"); p.className = "champ"; tb.appendChild(p);
+        var spec = (LOCAL_EXTRA[a.getAttribute("href")] || [])[mi];
+        track(fetch(URL + "?action=top&game=" + encodeURIComponent(m[1]) + "&setting=" + encodeURIComponent(m[2]))
+          .then(function(r){ return r.json(); }).then(function(d){
+            addBoard(d);
+            if (!d || !d.ok || !d.top.length){ p.textContent = "🏆 " + m[0] + ": no leader yet"; pbTail(p, spec); return; }
+            var r = leaderOf(d.top, /^time-/.test(m[2]));
+            p.innerHTML = "🏆 " + m[0] + ": <b>" + esc(r.name) + "</b> · " + scoreText(r, m[2]);
+            pbTail(p, spec, r.name);
+          }).catch(function(){ p.remove(); }));
+      });
+      return;
+    }
+    var g = GAMES[a.getAttribute("href")]; if (!g) return;
+    var textBox = a.querySelector("span:not(.icon):not(.arrow)"); if (!textBox) return;
+    var p = document.createElement("p"); p.className = "champ"; textBox.appendChild(p);
+    var spec = LOCAL[a.getAttribute("href")];
+    track(fetch(URL + "?action=top&game=" + encodeURIComponent(g[0]) + "&setting=" + encodeURIComponent(g[1]))
+      .then(function(r){ return r.json(); }).then(function(d){
+        addBoard(d);
+        if (!d || !d.ok || !d.top.length){ p.textContent = "🏆 No leader yet"; pbTail(p, spec); return; }
+        var r = leaderOf(d.top, /^time-/.test(g[1])), n = parseInt(g[1].split(":")[1], 10), sc;
+        if (/^time-/.test(g[1])) sc = (r.right == null ? "" : r.right + "/" + n + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0");
+        else if (g[0] === "chronology") sc = r.score + "/25";
+        else if (/^pts-/.test(g[1])) sc = (r.score * 5) + " pts"; // the tossup games store points / 5
+        else sc = r.score + " pts";
+        p.innerHTML = "🏆 Leader: <b>" + esc(r.name) + "</b> · " + sc;
+        pbTail(p, spec, r.name);
+      }).catch(function(){ p.remove(); }));
+  });
+})();
+</script>
+<script>
+(function(){
+  // the student's name, remembered on this device for every game (math, trivia and bridge)
+  var who = document.getElementById("who"), note = document.getElementById("whoNote");
+  try { who.value = localStorage.getItem("trivia:name") || ""; } catch(e){}
+  function save(){
+    var n = who.value.trim().slice(0, 15);
+    try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){}
+    if (window.tpRefresh) window.tpRefresh();
+    note.textContent = n ? "Saved, " + n + "! Every game will fill in your name." : "Name cleared.";
+  }
+  document.getElementById("whoSave").addEventListener("click", save);
+  who.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+})();
+</script>
+</body>
+</html>

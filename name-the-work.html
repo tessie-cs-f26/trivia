@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name the Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">❦</div>
+    <div>
+      <h1>Name the Work</h1>
+      <p class="sub">Characters appear one at a time, from minor to major. Name the novel, play, or poem as soon as you know it.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>A new character appears every second and a half, from minor to major. The first two are picked at random from a pool of minor characters, so the same work can start differently each time.</li>
+      <li>Characters named in the title are never shown. When a work has one clear main character who isn’t named in the title, they appear last, marked with a ★.</li>
+      <li>You can answer at any time, and in a timed round, answering early leaves more time for other novels.</li>
+      <li>The six choices come from the same tradition when possible: American, British and Irish, or world literature.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+    <div class="seg"><span class="seg-name" id="timeLbl">Format</span>
+      <div class="seg-btns" role="group" aria-labelledby="timeLbl" data-setting="dur">
+        <button type="button" data-v="0" aria-pressed="false">Untimed</button>
+        <button type="button" data-v="120" aria-pressed="true">2 min</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small>points · <span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Works to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var WorkGen = (function(){
+  var NOVELS = [["Moby Dick", "Herman Melville", "us", ["Stubb", "Queequeg", "Starbuck", "Captain Ahab", "Ishmael"], true, "novel", ["Flask", "Tashtego", "Daggoo", "Father Mapple", "Pip"]], ["The Great Gatsby", "F. Scott Fitzgerald", "us", ["Myrtle Wilson", "Jordan Baker", "Tom Buchanan", "Daisy Buchanan", "Nick Carraway"], false, "novel", ["Meyer Wolfsheim", "George Wilson", "Owl Eyes"]], ["Don Quixote", "Miguel de Cervantes", "world", ["Sansón Carrasco", "Rocinante", "Dulcinea del Toboso", "Sancho Panza"], false, "novel", ["Ginés de Pasamonte", "Cardenio"]], ["1984", "George Orwell", "uk", ["Mr. Charrington", "O’Brien", "Big Brother", "Julia", "Winston Smith"], true, "novel", ["Syme", "Parsons", "Emmanuel Goldstein"]], ["The Scarlet Letter", "Nathaniel Hawthorne", "us", ["Governor Bellingham", "Pearl", "Roger Chillingworth", "Arthur Dimmesdale", "Hester Prynne"], true, "novel", ["Mistress Hibbins", "Reverend John Wilson"]], ["Pride and Prejudice", "Jane Austen", "uk", ["Mr. Collins", "Mr. Wickham", "Jane Bennet", "Mr. Darcy", "Elizabeth Bennet"], true, "novel", ["Charlotte Lucas", "Mr. Bingley", "Lady Catherine de Bourgh", "Lydia Bennet"]], ["Jane Eyre", "Charlotte Bronte", "uk", ["Helen Burns", "Mrs. Reed", "St. John Rivers", "Bertha Mason", "Mr. Rochester"], false, "novel", ["Bessie Lee", "Adèle Varens", "Grace Poole", "Mr. Brocklehurst"]], ["To Kill a Mockingbird", "Harper Lee", "us", ["Calpurnia", "Dill Harris", "Boo Radley", "Atticus Finch", "Scout Finch"], true, "novel", ["Tom Robinson", "Bob Ewell", "Miss Maudie Atkinson", "Mayella Ewell"]], ["The Red Badge of Courage", "Stephen Crane", "us", ["The tattered soldier", "Wilson", "Jim Conklin", "Henry Fleming"], true, "novel", ["Lieutenant Hasbrouck"]], ["The Adventures of Tom Sawyer", "Mark Twain", "us", ["Muff Potter", "Aunt Polly", "Injun Joe", "Becky Thatcher", "Huckleberry Finn"], false, "novel", ["Joe Harper", "Widow Douglas"]], ["Les Misérables", "Victor Hugo", "world", ["Fantine", "Marius Pontmercy", "Cosette", "Javert", "Jean Valjean"], true, "novel", ["Gavroche", "Éponine", "Bishop Myriel", "Enjolras"]], ["The Catcher in the Rye", "J. D. Salinger", "us", ["Mr. Antolini", "Stradlater", "Allie Caulfield", "Phoebe Caulfield", "Holden Caulfield"], true, "novel", ["Ackley", "Sally Hayes", "Jane Gallagher", "Sunny"]], ["The Grapes of Wrath", "John Steinbeck", "us", ["Grampa Joad", "Rose of Sharon", "Jim Casy", "Ma Joad", "Tom Joad"], true, "novel", ["Uncle John", "Al Joad", "Connie Rivers", "Muley Graves"]], ["Ulysses", "James Joyce", "uk", ["Blazes Boylan", "Buck Mulligan", "Molly Bloom", "Stephen Dedalus", "Leopold Bloom"], true, "novel", ["Gerty MacDowell", "Haines", "Paddy Dignam"]], ["Heart of Darkness", "Joseph Conrad", "uk", ["The Intended", "The harlequin", "The manager", "Kurtz", "Marlow"], true, "novella", ["The Accountant"]], ["Candide", "Voltaire", "world", ["Martin", "Cacambo", "Cunégonde", "Pangloss"], false, "novella", ["Paquette", "The Old Woman"]], ["The Adventures of Huckleberry Finn", "Mark Twain", "us", ["Widow Douglas", "The Duke", "The King", "Tom Sawyer", "Jim"], false, "novel", ["Judge Thatcher", "Aunt Sally Phelps", "Mary Jane Wilks"]], ["Anna Karenina", "Leo Tolstoy", "world", ["Dolly Oblonskaya", "Stiva Oblonsky", "Kitty Shcherbatskaya", "Count Vronsky", "Konstantin Levin"], false, "novel", ["Seryozha", "Countess Lydia Ivanovna"]], ["Crime and Punishment", "Fyodor Dostoyevsky", "world", ["Razumikhin", "Dunya", "Porfiry Petrovich", "Sonya Marmeladova", "Rodion Raskolnikov"], true, "novel", ["Svidrigailov", "Luzhin", "Alyona Ivanovna", "Marmeladov"]], ["Robinson Crusoe", "Daniel Defoe", "uk", ["Xury", "The Portuguese captain", "Will Atkins", "Friday"], false, "novel", []], ["War and Peace", "Leo Tolstoy", "world", ["Anatole Kuragin", "Hélène Kuragina", "Prince Andrei Bolkonsky", "Natasha Rostova", "Pierre Bezukhov"], true, "novel", ["Nikolai Rostov", "Dolokhov", "Marya Bolkonskaya", "Platon Karataev"]], ["Brave New World", "Aldous Huxley", "uk", ["Mustapha Mond", "Helmholtz Watson", "Lenina Crowne", "Bernard Marx", "John the Savage"], true, "novel", ["Linda", "The Director", "Fanny Crowne"]], ["One Hundred Years of Solitude", "Gabriel Garcia Marquez", "world", ["Melquíades", "Remedios the Beauty", "Úrsula Iguarán", "Colonel Aureliano Buendía", "José Arcadio Buendía"], true, "novel", ["Rebeca", "Amaranta", "Pietro Crespi", "Mauricio Babilonia"]], ["Frankenstein", "Mary Shelley", "uk", ["Justine Moritz", "Henry Clerval", "Elizabeth Lavenza", "Robert Walton", "The Creature"], false, "novella", ["Felix De Lacey", "Safie"]], ["Catch-22", "Joseph Heller", "us", ["Major Major", "Doc Daneeka", "Colonel Cathcart", "Milo Minderbinder", "Yossarian"], true, "novel", ["Orr", "Nately", "Chaplain Tappman", "Snowden", "Hungry Joe"]], ["The Three Musketeers", "Alexandre Dumas", "world", ["Cardinal Richelieu", "Constance Bonacieux", "Milady de Winter", "Athos", "d’Artagnan"], true, "novel", ["Planchet", "Rochefort", "The Duke of Buckingham"]], ["Uncle Tom’s Cabin", "Harriet Beecher Stowe", "us", ["Topsy", "Augustine St. Clare", "Simon Legree", "Little Eva", "Eliza Harris"], false, "novel", ["George Harris", "Mr. Shelby", "Miss Ophelia"]], ["Slaughterhouse Five", "Kurt Vonnegut", "us", ["Montana Wildhack", "Roland Weary", "Edgar Derby", "Kilgore Trout", "Billy Pilgrim"], true, "novel", ["Paul Lazzaro", "Valencia Merble", "Bertram Copeland Rumfoord"]], ["A Tale of Two Cities", "Charles Dickens", "uk", ["Jerry Cruncher", "Madame Defarge", "Lucie Manette", "Charles Darnay", "Sydney Carton"], true, "novel", ["Miss Pross", "Jarvis Lorry", "Monsieur Defarge", "Doctor Manette"]], ["Animal Farm", "George Orwell", "uk", ["Moses", "Squealer", "Boxer", "Snowball", "Napoleon"], true, "novel", ["Benjamin", "Mollie", "Old Major", "Mr. Jones"]], ["Little Women", "Louisa May Alcott", "us", ["Mr. Laurence", "Laurie", "Amy March", "Beth March", "Jo March"], true, "novel", ["Marmee", "Mr. Brooke", "Professor Bhaer"]], ["Oliver Twist", "Charles Dickens", "uk", ["Mr. Bumble", "Mr. Brownlow", "Nancy", "Bill Sikes", "Fagin"], false, "novel", ["Noah Claypole", "Mr. Sowerberry", "Monks", "Charley Bates"]], ["Lord of the Flies", "William Golding", "uk", ["Roger", "Simon", "Jack Merridew", "Piggy", "Ralph"], true, "novel", ["Samneric", "Maurice", "Percival"]], ["Things Fall Apart", "Chinua Achebe", "world", ["Obierika", "Ezinma", "Ikemefuna", "Nwoye", "Okonkwo"], true, "novel", ["Unoka", "Ekwefi", "Mr. Brown", "Reverend Smith"]], ["The Stranger", "Albert Camus", "world", ["The chaplain", "Salamano", "Raymond Sintès", "Marie Cardona", "Meursault"], true, "novella", ["Céleste", "Thomas Pérez", "Masson"]], ["Lolita", "Vladimir Nabokov", "world", ["Valeria", "Charlotte Haze", "Clare Quilty", "Humbert Humbert"], false, "novel", []], ["Alice’s Adventures in Wonderland", "Lewis Carroll", "uk", ["The Caterpillar", "The Mad Hatter", "The Cheshire Cat", "The Queen of Hearts", "The White Rabbit"], false, "novel", ["The Dormouse", "The March Hare", "The Duchess", "The Mock Turtle"]], ["Wuthering Heights", "Emily Bronte", "uk", ["Lockwood", "Nelly Dean", "Edgar Linton", "Catherine Earnshaw", "Heathcliff"], true, "novel", ["Hindley Earnshaw", "Isabella Linton", "Hareton Earnshaw", "Joseph"]], ["Great Expectations", "Charles Dickens", "uk", ["Joe Gargery", "Abel Magwitch", "Miss Havisham", "Estella", "Pip"], true, "novel", ["Herbert Pocket", "Mr. Jaggers", "Wemmick", "Uncle Pumblechook"]], ["The Call of the Wild", "Jack London", "us", ["Manuel", "François", "Spitz", "John Thornton", "Buck"], true, "novella", ["Hal", "Mercedes", "Charles", "Curly"]], ["Treasure Island", "Robert Louis Stevenson", "uk", ["Ben Gunn", "Billy Bones", "Captain Smollett", "Long John Silver", "Jim Hawkins"], true, "novel", ["Squire Trelawney", "Dr. Livesey", "Blind Pew", "Israel Hands"]], ["Vanity Fair", "William Makepeace Thackeray", "uk", ["Rawdon Crawley", "George Osborne", "William Dobbin", "Amelia Sedley", "Becky Sharp"], true, "novel", ["Jos Sedley", "Lord Steyne", "Miss Crawley"]], ["Beloved", "Toni Morrison", "us", ["Baby Suggs", "Stamp Paid", "Paul D", "Denver", "Sethe"], false, "novel", ["Howard", "Buglar", "Schoolteacher", "Ella"]], ["The Jungle", "Upton Sinclair", "us", ["Phil Connor", "Marija Berczynskas", "Ona Rudkus", "Jurgis Rudkus"], true, "novel", ["Teta Elzbieta", "Antanas", "Jonas"]], ["The Count of Monte Cristo", "Alexandre Dumas", "world", ["Danglars", "Villefort", "Abbé Faria", "Mercédès", "Edmond Dantès"], true, "novel", ["Caderousse", "Haydée", "Albert de Morcerf", "Valentine de Villefort"]], ["The Metamorphosis", "Franz Kafka", "world", ["The chief clerk", "Mr. Samsa", "Mrs. Samsa", "Grete Samsa", "Gregor Samsa"], true, "novella", ["The three lodgers", "The charwoman"]], ["David Copperfield", "Charles Dickens", "uk", ["James Steerforth", "Agnes Wickfield", "Betsey Trotwood", "Mr. Micawber", "Uriah Heep"], false, "novel", ["Peggotty", "Mr. Murdstone", "Dora Spenlow", "Mr. Dick"]], ["Gulliver’s Travels", "Jonathan Swift", "uk", ["Glumdalclitch", "The Lilliputians", "The Yahoos", "The Houyhnhnms"], false, "novel", ["The King of Brobdingnag", "The Struldbruggs"]], ["The Sound and the Fury", "William Faulkner", "us", ["Dilsey", "Quentin Compson", "Jason Compson", "Benjy Compson", "Caddy Compson"], true, "novel", ["Luster", "Miss Quentin"]], ["Of Mice and Men", "John Steinbeck", "us", ["Curley’s wife", "Candy", "Curley", "Lennie Small", "George Milton"], true, "novella", ["Slim", "Crooks", "Carlson", "Whit"]], ["The Sun Also Rises", "Ernest Hemingway", "us", ["Bill Gorton", "Pedro Romero", "Robert Cohn", "Lady Brett Ashley", "Jake Barnes"], true, "novel", ["Mike Campbell", "Count Mippipopolous", "Montoya"]], ["A Farewell to Arms", "Ernest Hemingway", "us", ["Helen Ferguson", "The priest", "Rinaldi", "Catherine Barkley", "Frederic Henry"], true, "novel", ["Count Greffi", "Miss Van Campen"]], ["The Hunchback of Notre Dame", "Victor Hugo", "world", ["Pierre Gringoire", "Phoebus", "Claude Frollo", "Esmeralda", "Quasimodo"], true, "novel", ["Djali", "Fleur-de-Lys", "Jehan Frollo"]], ["Madame Bovary", "Gustave Flaubert", "world", ["Lheureux", "Homais", "Léon Dupuis", "Rodolphe Boulanger"], false, "novel", ["Justin", "Berthe", "Hippolyte"]], ["Main Street", "Sinclair Lewis", "us", ["Bea Sorenson", "Erik Valborg", "Vida Sherwin", "Will Kennicott", "Carol Kennicott"], true, "novel", ["Guy Pollock", "Raymie Wutherspoon"]], ["The Pilgrim’s Progress", "John Bunyan", "uk", ["Mr. Worldly Wiseman", "Giant Despair", "Evangelist", "Faithful", "Christian"], true, "novel", ["Pliable", "Obstinate", "Talkative", "Apollyon"]], ["The Jungle Book", "Rudyard Kipling", "uk", ["Kaa", "Shere Khan", "Baloo", "Bagheera", "Mowgli"], true, "novel", ["Akela", "Tabaqui", "Hathi"]], ["The Old Man and the Sea", "Ernest Hemingway", "us", ["Perico", "Martin", "The marlin", "Manolin", "Santiago"], true, "novella", []], ["Ivanhoe", "Sir Walter Scott", "uk", ["Isaac of York", "Cedric the Saxon", "Brian de Bois-Guilbert", "Rowena", "Rebecca"], false, "novel", ["Gurth", "Wamba", "Prince John", "Locksley"]], ["Middlemarch", "George Eliot", "uk", ["Rosamond Vincy", "Mr. Casaubon", "Will Ladislaw", "Tertius Lydgate", "Dorothea Brooke"], true, "novel", ["Fred Vincy", "Mary Garth", "Nicholas Bulstrode", "Celia Brooke"]], ["For Whom the Bell Tolls", "Ernest Hemingway", "us", ["Anselmo", "Pablo", "Pilar", "María", "Robert Jordan"], true, "novel", ["Agustín", "Andrés", "Karkov", "El Sordo"]], ["All Quiet on the Western Front", "Erich Maria Remarque", "world", ["Himmelstoss", "Tjaden", "Albert Kropp", "Kat Katczinsky", "Paul Bäumer"], true, "novel", ["Kemmerich", "Müller", "Haie Westhus", "Detering"]], ["The Last of the Mohicans", "James Fenimore Cooper", "us", ["Major Heyward", "Cora Munro", "Magua", "Uncas", "Hawkeye"], true, "novel", ["David Gamut", "Colonel Munro", "Chingachgook"]], ["A Christmas Carol", "Charles Dickens", "uk", ["Fred", "Tiny Tim", "Bob Cratchit", "Jacob Marley", "Ebenezer Scrooge"], true, "novella", ["Fezziwig", "Belle", "Mrs. Cratchit"]], ["As I Lay Dying", "William Faulkner", "us", ["Vardaman Bundren", "Jewel Bundren", "Anse Bundren", "Addie Bundren", "Darl Bundren"], true, "novel", ["Dewey Dell Bundren", "Cash Bundren", "Vernon Tull", "Cora Tull"]], ["My Ántonia", "Willa Cather", "us", ["Otto Fuchs", "Jake Marpole", "Lena Lingard", "Grandmother Burden", "Jim Burden"], false, "novel", ["Mr. Shimerda", "Ambrosch", "Wick Cutter"]], ["The Brothers Karamazov", "Fyodor Dostoyevsky", "world", ["Father Zosima", "Smerdyakov", "Katerina Ivanovna", "Grushenka"], false, "novel", ["Rakitin", "Ilyusha", "Kolya Krasotkin"]], ["The Picture of Dorian Gray", "Oscar Wilde", "uk", ["Sibyl Vane", "James Vane", "Basil Hallward", "Lord Henry Wotton"], false, "novel", ["Alan Campbell", "Lady Agatha"]], ["Fahrenheit 451", "Ray Bradbury", "us", ["Mildred Montag", "Faber", "Clarisse McClellan", "Captain Beatty", "Guy Montag"], true, "novel", ["Granger", "The Mechanical Hound", "Mrs. Phelps"]], ["Their Eyes Were Watching God", "Zora Neale Hurston", "us", ["Pheoby Watson", "Logan Killicks", "Joe Starks", "Tea Cake", "Janie Crawford"], true, "novel", ["Nanny", "Mrs. Turner", "Motor Boat"]], ["Sense and Sensibility", "Jane Austen", "uk", ["John Willoughby", "Colonel Brandon", "Edward Ferrars", "Marianne Dashwood", "Elinor Dashwood"], true, "novel", ["Mrs. Jennings", "Lucy Steele", "Fanny Dashwood", "Sir John Middleton"]], ["Dracula", "Bram Stoker", "uk", ["Renfield", "Lucy Westenra", "Abraham Van Helsing", "Mina Harker", "Jonathan Harker"], true, "novel", ["Quincey Morris", "Arthur Holmwood", "Dr. John Seward"]], ["Hamlet", "William Shakespeare", "uk", ["Rosencrantz", "Horatio", "Laertes", "Ophelia", "Claudius"], false, "play", ["Osric", "Fortinbras", "Guildenstern", "Marcellus"]], ["Oedipus Rex", "Sophocles", "world", ["The shepherd", "Creon", "Tiresias", "Jocasta"], false, "play", ["The messenger from Corinth"]], ["Macbeth", "William Shakespeare", "uk", ["Fleance", "Duncan", "The three witches", "Macduff", "Banquo"], false, "play", ["Lennox", "Ross", "Donalbain", "The Porter", "Malcolm"]], ["Romeo and Juliet", "William Shakespeare", "uk", ["Paris", "Tybalt", "The Nurse", "Friar Laurence", "Mercutio"], false, "play", ["Benvolio", "Lord Capulet", "Balthasar", "Friar John"]], ["Othello", "William Shakespeare", "uk", ["Bianca", "Roderigo", "Cassio", "Desdemona", "Iago"], false, "play", ["Brabantio", "Emilia", "Montano", "Lodovico"]], ["The Tempest", "William Shakespeare", "uk", ["Trinculo", "Caliban", "Ariel", "Miranda", "Prospero"], true, "play", ["Gonzalo", "Ferdinand", "Antonio", "Stephano", "Alonso"]], ["King Lear", "William Shakespeare", "uk", ["The Fool", "Edmund", "Goneril", "Gloucester", "Cordelia"], false, "play", ["Kent", "Edgar", "Albany", "Cornwall", "Oswald"]], ["A Streetcar Named Desire", "Tennessee Williams", "us", ["Eunice Hubbell", "Mitch", "Stella Kowalski", "Stanley Kowalski", "Blanche DuBois"], true, "play", ["Steve Hubbell", "Pablo Gonzales"]], ["A Midsummer Night’s Dream", "William Shakespeare", "uk", ["Lysander", "Titania", "Oberon", "Puck", "Nick Bottom"], false, "play", ["Theseus", "Hippolyta", "Peter Quince", "Egeus", "Flute"]], ["Our Town", "Thornton Wilder", "us", ["Mrs. Gibbs", "Dr. Gibbs", "George Gibbs", "Emily Webb", "The Stage Manager"], false, "play", ["Howie Newsome", "Simon Stimson", "Mrs. Webb", "Editor Webb"]], ["Pygmalion", "George Bernard Shaw", "uk", ["Freddy Eynsford-Hill", "Alfred Doolittle", "Colonel Pickering", "Henry Higgins", "Eliza Doolittle"], true, "play", ["Mrs. Pearce", "Mrs. Higgins", "Clara Eynsford-Hill"]], ["A Doll’s House", "Henrik Ibsen", "world", ["Dr. Rank", "Mrs. Linde", "Krogstad", "Torvald Helmer", "Nora Helmer"], true, "play", ["Anne-Marie", "Helene"]], ["The Merchant of Venice", "William Shakespeare", "uk", ["Jessica", "Bassanio", "Antonio", "Portia", "Shylock"], false, "play", ["Gratiano", "Nerissa", "Launcelot Gobbo", "Lorenzo", "Tubal"]], ["Julius Caesar", "William Shakespeare", "uk", ["Calpurnia", "Casca", "Mark Antony", "Cassius", "Brutus"], false, "play", ["Octavius", "Cinna the Poet", "Lucius", "The Soothsayer"]], ["Death of a Salesman", "Arthur Miller", "us", ["Charley", "Linda Loman", "Happy Loman", "Biff Loman", "Willy Loman"], true, "play", ["Bernard", "Uncle Ben", "Howard Wagner", "The Woman"]], ["The Crucible", "Arthur Miller", "us", ["Tituba", "Reverend Hale", "Elizabeth Proctor", "Abigail Williams", "John Proctor"], true, "play", ["Mary Warren", "Giles Corey", "Rebecca Nurse", "Judge Danforth", "Betty Parris"]], ["Faust", "Johann Wolfgang von Goethe", "world", ["Wagner", "Martha", "Gretchen", "Mephistopheles"], false, "play", ["Valentine"]], ["Waiting for Godot", "Samuel Beckett", "uk", ["The Boy", "Lucky", "Pozzo", "Estragon", "Vladimir"], false, "play", []], ["The Glass Menagerie", "Tennessee Williams", "us", ["Jim O’Connor", "Laura Wingfield", "Amanda Wingfield", "Tom Wingfield"], false, "play", []], ["Antigone", "Sophocles", "world", ["Tiresias", "Ismene", "Haemon", "Creon"], false, "play", ["Eurydice", "The Sentry"]], ["The Importance of Being Earnest", "Oscar Wilde", "uk", ["Miss Prism", "Lady Bracknell", "Cecily Cardew", "Algernon Moncrieff", "Jack Worthing"], true, "play", ["Lane", "Merriman", "Reverend Chasuble"]], ["A Raisin in the Sun", "Lorraine Hansberry", "us", ["Joseph Asagai", "George Murchison", "Beneatha Younger", "Lena Younger", "Walter Lee Younger"], true, "play", ["Ruth Younger", "Travis Younger", "Karl Lindner", "Bobo"]], ["As You Like It", "William Shakespeare", "uk", ["Touchstone", "Jaques", "Celia", "Orlando", "Rosalind"], true, "play", ["Oliver", "Duke Senior", "Audrey", "Silvius", "Phebe"]], ["No Exit", "Jean-Paul Sartre", "world", ["The valet", "Estelle", "Inès", "Garcin"], false, "play", []], ["The Iliad", "Homer", "world", ["Priam", "Patroclus", "Agamemnon", "Hector", "Achilles"], true, "epic poem", ["Nestor", "Diomedes", "Paris", "Helen", "Andromache", "Ajax"]], ["The Odyssey", "Homer", "world", ["Polyphemus", "Calypso", "Athena", "Penelope", "Telemachus"], false, "epic poem", ["Eumaeus", "Nausicaa", "Circe", "Antinous", "Argos"]], ["The Aeneid", "Virgil", "world", ["Ascanius", "Turnus", "Juno", "Dido"], false, "epic poem", ["Anchises", "Lavinia", "Evander", "Pallas"]], ["Paradise Lost", "John Milton", "uk", ["Beelzebub", "Raphael", "Eve", "Adam", "Satan"], false, "epic poem", ["Mammon", "Moloch", "Belial", "Michael", "Gabriel"]], ["The Divine Comedy", "Dante Alighieri", "world", ["Cato", "Statius", "Beatrice", "Virgil", "Dante"], true, "epic poem", ["Francesca da Rimini", "Count Ugolino", "Matelda"]], ["Beowulf", "an unknown poet", "uk", ["Unferth", "Wiglaf", "Hrothgar", "Grendel’s mother", "Grendel"], false, "epic poem", ["Wealhtheow", "Hygelac", "Breca"]], ["Don Juan", "George Gordon, Lord Byron", "uk", ["Gulbeyaz", "Lambro", "Donna Julia", "Haidée"], false, "epic poem", ["Donna Inez"]], ["Bhagavad Gita", "Vyasa (traditionally)", "world", ["Sanjaya", "Dhritarashtra", "Krishna", "Arjuna"], true, "epic poem", []], ["The Canterbury Tales", "Geoffrey Chaucer", "uk", ["The Pardoner", "The Knight", "The Miller", "Harry Bailly", "The Wife of Bath"], false, "poem", ["The Reeve", "The Prioress", "The Nun’s Priest", "The Squire", "The Summoner"]], ["The Rime of the Ancient Mariner", "Samuel Taylor Coleridge", "uk", ["The Hermit", "The Pilot’s Boy", "Life-in-Death", "The albatross", "The Wedding-Guest"], false, "poem", []], ["The Thousand and One Nights", "many storytellers", "world", ["Sinbad", "Ali Baba", "Aladdin", "Shahryar", "Scheherazade"], true, "story collection", ["Dunyazad", "Morgiana"]]];
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  var deck = [];
+  function make(){
+    if (!deck.length) deck = shuffle(NOVELS.slice());
+    var n = deck.pop(), title = n[0], author = n[1], group = n[2], hasMain = n[4], kind = n[5];
+    // the first two names shown are drawn at random from the minor characters (the work's first two plus extras)
+    var minors = shuffle(n[3].slice(0, 2).concat(n[6] || []));
+    var chars = minors.slice(0, 2).concat(n[3].slice(2));
+    // Wrong answers come from the same tradition (American, British and Irish, or world literature) when possible
+    var same = shuffle(NOVELS.filter(function(x){ return x[2] === group && x[0] !== title; }));
+    var other = shuffle(NOVELS.filter(function(x){ return x[2] !== group; }));
+    var wrong = same.concat(other).slice(0, 5).map(function(x){ return x[0]; });
+    var opts = shuffle([title].concat(wrong));
+    return {
+      id: title,
+      chars: chars.map(esc),
+      probH: esc(chars[chars.length - 1]),
+      bigH: "<div class=\"ask\">Name the work</div><ol class=\"chars\">" +
+        chars.map(function(c, i){ return "<li" + (hasMain && i === chars.length - 1 ? " class=\"main\"" : "") + ">" + esc(c) + "</li>"; }).join("") + "</ol>",
+      optH: opts.map(esc), ansH: "<i>" + esc(title) + "</i>", answer: opts.indexOf(title),
+      steps: "<i>" + esc(title) + "</i>, " + (/^[aeiou]/i.test(kind) ? "an " : "a ") + esc(kind) + " by " + esc(author) + ". Characters shown, from minor to major: " + chars.map(esc).join(", ") + "."
+    };
+  }
+  return { make: make, _N: NOVELS };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works"};
+
+  var level = "all", dur = 120, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = WorkGen.make(); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "namethework:score:" + level + ":" + dur; }
+  function lbLabel(){ return LVL_NAMES[level] + ", " + DUR_NAMES[dur]; }
+  function score(){ return dur ? 2 * correct - attempted : correct; }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return (y.s - x.s) || ((y.s / Math.max(1, y.a)) - (x.s / Math.max(1, x.a))) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    if (s <= 0) return false;
+    var l = lbGet();
+    return l.length < 10 || lbCmp({s: s, a: a, t: Date.now()}, l[l.length - 1]) < 0;
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = level + ":" + dur;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = race ? (r.right == null ? "" : r.right + "/" + QN + " ") + "in " + Math.floor(r.score / 60) + ":" + String(r.score % 60).padStart(2, "0") : r.score + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    if (!dur){
+      box.innerHTML = "<p class=\"lb-note\">Untimed: answer " + QN + " questions at your own pace. Best scores are kept for timed rounds.</p>";
+      return;
+    }
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + r.s + "<small> pts</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "name-the-work";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  // After posting: "Posted as X · Change name". Changing the name renames the score that was just posted
+  // (for when a student plays on a computer that has someone else's name saved), and is used for later rounds too.
+  function nameChanger(msg, name, posted, onRenamed){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div><p class=\"cb-note\"></p>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button"), note = wrap.querySelector(".cb-note");
+      inp.value = name; inp.focus(); inp.select();
+      function remember(n){ try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){} }
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        var canRename = n && n !== name && posted && posted.posted && posted.key;
+        if (!canRename){
+          remember(n);
+          wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+          if (n) wrap.querySelector("b").textContent = n;
+          return;
+        }
+        b.disabled = true; inp.disabled = true; note.textContent = "Changing the name…";
+        cbCall({action: "rename", sheet: posted.sheet || "", id: posted.posted, key: posted.key, name: n})
+          .then(function(d){
+            if (!d || !d.ok){ b.disabled = false; inp.disabled = false; note.textContent = (d && d.error) || "That didn’t work. Try again."; return; }
+            remember(n);
+            wrap.remove();
+            msg.textContent = d.rank > 0 ? "Changed to " + n + ". You’re #" + d.rank + " in the class." : "Changed to " + n + ".";
+            nameChanger(msg, n, d, onRenamed);
+            if (onRenamed) onRenamed(d);
+          })
+          .catch(function(){ b.disabled = false; inp.disabled = false; note.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL || !dur){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = level + ":" + dur, round = {score: score(), right: correct, wrong: attempted - correct}, posted = false;
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + lbEsc(r.score) + "<small> pts</small></span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name, d, function(r){ cbData = r; cbMine = r.id; cbRender(); });
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    els.best.className = "";
+    els.best.textContent = "";
+    if (!dur){
+      title.textContent = "Done!";
+      var secs = Math.round((performance.now() - startedAt) / 1000);
+      els.best.textContent = "Finished in " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + ".";
+      renderLB(els.lbOver, -1);
+      return;
+    }
+    title.textContent = "Time’s up";
+    if (lbQualifies(score(), attempted)){
+      var entry = {s: score(), a: attempted, t: Date.now()};
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent = rank === 0 ? "New personal best!" : "That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false;
+    correct = 0; attempted = 0; misses = new Map();
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  function startReveal(){
+    clearInterval(revealTimer);
+    var items = els.prob.querySelectorAll(".chars li"), shown = 0;
+    function next(){
+      if (shown > 0) items[shown - 1].classList.remove("new");
+      if (shown < items.length){ items[shown].classList.add("on", "new"); shown++; }
+      if (shown >= items.length) clearInterval(revealTimer);
+    }
+    next();
+    revealTimer = setInterval(next, 1500);
+  }
+  function revealAll(){
+    clearInterval(revealTimer);
+    els.prob.querySelectorAll(".chars li").forEach(function(li){ li.classList.add("on"); li.classList.remove("new"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    revealAll();
+    var ok = i === cur.answer;
+    attempted++;
+    if (ok){ correct++; plusOne(); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (!dur && attempted >= QN){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, ok ? 300 : 1200);
+  }
+
+  function finish(){
+    state = "over"; overAt = performance.now();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = fmtScore(score());
+    els.fTried.textContent = tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = list.length === 0;
+    els.clean.hidden = !(list.length === 0 && attempted > 0);
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>

@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physical Geography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
+.clue .w{visibility:hidden}
+.clue .w.on{visibility:visible}
+.clue .slash{color:var(--muted); font-weight:700}
+.seg-btns{flex-wrap:wrap}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.recap{margin:1rem auto 0; max-width:34rem; text-align:left}
+.recap h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.recap-list{margin:0; padding:0 0 0 1.6rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field)}
+.recap-list li{padding:.35rem .6rem .35rem .2rem; border-top:1px solid var(--line); font-size:.92rem; line-height:1.4}
+.recap-list li:first-child{border-top:0}
+.rc-q{color:var(--muted)}
+.rc-ok{color:var(--good); font-weight:700}
+.rc-bad{color:var(--bad); font-weight:700}
+.rc-fix{color:var(--good); font-weight:700}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.choice .math{font-style:normal}
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">🏔️</div>
+    <div>
+      <h1>Physical Geography</h1>
+      <p class="sub">Oceans, seas, rivers, lakes, mountains, mountain ranges and deserts of the world. Three clues each: buzz in as soon as you know.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>Like a quiz bowl tossup: three clues appear word by word, a hard clue and a medium clue in either order, then a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>Each answer has three hard and three medium clues, so the same one can come with different clues next time.</li>
+      <li>51 answers: 10 oceans, seas and bays, 12 rivers, 7 lakes, 5 mountains, 8 mountain ranges, and 9 deserts.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+      <li><strong>Clue order:</strong> question 1 is a warm-up: its clues run backward, giveaway first and hardest last. After that, the clues go hardest first a little more than half the time; otherwise the medium clue comes first, then the hard one, then the giveaway. “For 10 points” marks the giveaway when it comes last, and the 15 points always last through the first five words of the second clue.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small><span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Places to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var MythGen = (function(){
+  // [name, category, hard clues, medium clues, easy clues, Roman-name clue]; hard, medium, then the Roman name (if any), then the giveaway
+  var W = [["Pacific Ocean", "ocean", ["Ferdinand Magellan named this ocean for its calm waters.", "Point Nemo, the spot in the ocean farthest from any land, is in this ocean’s southern part.", "This ocean covers about a third of Earth’s surface, more than all the land put together."], ["The Mariana Trench, the deepest place on Earth, lies in this ocean.", "Vasco Núñez de Balboa was the first European to see this ocean from the Americas, in 1513.", "Hawaii, Fiji and Tahiti are islands in this ocean."], ["Name this largest and deepest ocean, between Asia and the Americas."], null], ["Atlantic Ocean", "ocean", ["An underwater mountain range runs down this ocean’s middle, and Iceland sits on top of it.", "The Sargasso Sea, named for floating seaweed, lies in this ocean with no coastline at all.", "This ocean’s name comes from a Titan of Greek myth."], ["The Titanic sank in this ocean’s northern waters in 1912.", "The warm Gulf Stream flows through this ocean from Florida toward Europe.", "Charles Lindbergh flew alone across this ocean in 1927."], ["Name this ocean between the Americas and Europe and Africa."], null], ["Indian Ocean", "ocean", ["The Maldives and the Seychelles are island nations in this ocean.", "The Kerguelen Islands, belonging to France, sit far out in this ocean’s southern waters.", "Monsoon winds that blow across this ocean reverse direction with the seasons."], ["This ocean is the warmest ocean, and the island of Madagascar lies in it.", "The Arabian Sea and the Bay of Bengal are parts of this ocean.", "This ocean is the only ocean bounded on the north by land, the continent of Asia."], ["Name this third-largest ocean, between Africa, southern Asia and Australia."], null], ["Arctic Ocean", "ocean", ["An underwater ridge named for the Russian scientist Lomonosov runs beneath this ocean’s center.", "In 2007, a Russian submarine planted a flag on this ocean’s floor beneath the North Pole.", "The Northwest Passage crosses this ocean above Canada."], ["This ocean is the smallest and shallowest ocean, covered by sea ice for much of the year.", "This ocean’s sea ice shrinks each summer and grows back each winter.", "Polar bears hunt seals on this ocean’s ice."], ["Name this ocean around the North Pole."], null], ["Mediterranean Sea", "ocean", ["The Strait of Gibraltar connects this sea to the Atlantic.", "This sea nearly dried up about six million years ago when its connection to the ocean closed.", "This sea’s water is saltier than the Atlantic’s because so much evaporates."], ["Sicily, Sardinia, Corsica, Crete and Cyprus are islands in this sea.", "The Nile flows into this sea.", "The ancient Greeks, Phoenicians and Romans sailed and traded across this sea."], ["Name this sea between Europe and North Africa that the Romans called “our sea.”"], null], ["Caribbean Sea", "ocean", ["The Yucatán Channel links this sea to the Gulf of Mexico.", "The Cayman Trench, this sea’s deepest point, is more than 25,000 feet deep.", "Christopher Columbus first sailed into this sea in 1492."], ["Jamaica, Cuba and Puerto Rico border this sea.", "The Panama Canal connects this sea to the Pacific.", "Many hurricanes pass through this sea each fall."], ["This warm tropical sea of the West Indies is famous for its pirates."], null], ["Red Sea", "ocean", ["The Gulf of Aqaba and the Gulf of Suez are this sea’s two northern arms.", "This sea is one of the saltiest seas connected to the ocean, because almost no rivers flow into it.", "The Bab-el-Mandeb strait connects this sea’s southern end to the Gulf of Aden."], ["The Suez Canal connects this sea to the Mediterranean.", "Africa and Arabia are slowly pulling apart along this sea.", "This sea’s coral reefs make it a famous spot for divers."], ["Name this long, narrow sea between Africa and the Arabian Peninsula."], null], ["Black Sea", "ocean", ["The Bosporus links this sea to the Sea of Marmara.", "Below about 500 feet, this sea’s water has almost no oxygen, so ancient shipwrecks are well preserved.", "The ancient Greeks called this sea the “Hospitable Sea.”"], ["The Crimean Peninsula juts into this sea from the north.", "The Danube flows into this sea.", "Istanbul sits on the strait that leads from this sea toward the Mediterranean."], ["Name this sea bordered by Turkey, Ukraine, Romania and Bulgaria."], null], ["Caspian Sea", "lake", ["Sturgeon caught in this body of water supply much of the world’s wild caviar.", "This body of water’s surface lies about 90 feet below sea level.", "The Volga River supplies most of this body of water’s water."], ["Five countries border this body of water, including Iran, Russia and Kazakhstan.", "This body of water has no outlet to the ocean.", "This body of water’s water is about a third as salty as the ocean."], ["This body of water is the world’s largest lake by area, even though it is called a sea."], null], ["Dead Sea", "lake", ["This body of water’s shore, more than 1,400 feet below sea level, is the lowest land on Earth.", "Bitumen, a kind of tar, floats up from this body of water’s bottom, and ancient Egyptians used it for mummies.", "Ancient scrolls found in caves at Qumran, near this body of water’s northwest shore, include the oldest known copies of the Hebrew Bible."], ["The Jordan River flows into this body of water, but no river flows out.", "This body of water’s water is almost ten times as salty as the ocean.", "No fish can live in this body of water."], ["Name this very salty lake between Israel and Jordan where swimmers float easily."], null], ["Gulf of Mexico", "ocean", ["This gulf’s warm Loop Current helps feed a famous current that crosses the Atlantic.", "Kemp’s ridley sea turtles nest almost only on this gulf’s beaches.", "The Deepwater Horizon oil spill happened in this gulf in 2010."], ["The Mississippi River empties into this gulf.", "Hurricane Katrina crossed this gulf before striking New Orleans in 2005.", "This gulf is connected to the Atlantic by the Straits of Florida."], ["Name this body of water bordered by Texas, Louisiana, Florida and the Yucatán Peninsula."], null], ["Hudson Bay", "ocean", ["Polar bears gather on this bay’s western shore at Churchill, Manitoba, waiting for it to freeze.", "Beluga whales gather by the thousands at the mouths of rivers that flow into this bay.", "A fur-trading company founded in 1670 was named for this bay."], ["This bay is named for an English explorer who was set adrift there by his crew in 1611.", "This bay is frozen over for much of the year.", "Manitoba, Ontario, Quebec and Nunavut border this bay."], ["Name this huge bay in northeastern Canada, almost surrounded by land."], null], ["Nile", "river", ["This river’s two main branches, the White and the Blue, meet at Khartoum.", "This river’s flood was so regular that ancient Egyptians based their calendar on it.", "A Scottish explorer, John Hanning Speke, identified this river’s source in 1862."], ["The Aswan High Dam holds back Lake Nasser on this river.", "This river flows through Uganda, South Sudan, Sudan and Egypt.", "This river ends in a large, fertile delta at the Mediterranean Sea."], ["Name this river that flows north through Egypt to the Mediterranean, often called the longest in the world."], null], ["Amazon", "river", ["A huge tidal wave called the pororoca surges up this river from its mouth.", "This river has no bridges across its main channel.", "The Spanish explorer Francisco de Orellana was the first European to travel this river’s length, in 1542."], ["This river carries more water than any other river.", "This river flows from the Andes in Peru across South America.", "Pink river dolphins and piranhas live in this river."], ["Name this river that flows across Brazil through the largest rainforest on Earth."], null], ["Mississippi River", "river", ["This river’s source is Lake Itasca in Minnesota.", "This river’s name comes from an Ojibwe word meaning “great river.”", "In 1927, this river flooded an area the size of several states."], ["The Missouri and Ohio Rivers flow into this river.", "Mark Twain worked as a steamboat pilot on this river.", "This river flows through the middle of the United States from north to south."], ["Name this river that flows past St. Louis, Memphis and New Orleans."], null], ["Yangtze", "river", ["The city of Wuhan sits where the Han River joins this river.", "The Chinese call this river Chang Jiang, the “long river.”", "The rare baiji, a river dolphin, lived only in this river and is now probably extinct."], ["The Three Gorges Dam, the world’s largest power station, is on this river.", "This river divides China into north and south.", "This river is the third-longest river in the world."], ["Name this longest river in Asia, flowing across China to Shanghai."], null], ["Ganges", "river", ["This river begins at an ice cave called Gaumukh, high in the Himalayas.", "This river’s delta, shared with the Brahmaputra, is the largest river delta in the world.", "The Sundarbans mangrove forest at this river’s mouth is home to Bengal tigers."], ["Hindus consider this river sacred and bathe in it at Varanasi.", "This river flows through India and Bangladesh.", "Millions of people gather to bathe in this river at the Kumbh Mela festival."], ["Name this holy river of northern India that flows into the Bay of Bengal."], null], ["Danube", "river", ["This river flows through four capital cities: Vienna, Bratislava, Budapest and Belgrade.", "This river flows through or borders ten countries, more than any other river.", "This river’s delta in Romania is home to more than 300 kinds of birds."], ["This river begins in Germany’s Black Forest and ends in the Black Sea.", "The city of Budapest grew from two towns on either side of this river.", "This river flows past Vienna, Austria."], ["Name this second-longest river in Europe, subject of Johann Strauss’s waltz “The Blue ____.”"], null], ["Rhine", "river", ["Legend says a siren on the Lorelei rock lured sailors to their deaths on this river.", "Julius Caesar built a bridge across this river in just ten days.", "This river’s waterfall at Schaffhausen is the largest in Europe by flow."], ["This river forms part of the border between Germany and France on its way to the Netherlands.", "This river flows past Basel, Strasbourg and Cologne.", "This river’s valley is famous for castles and vineyards."], ["Name this river that flows from the Swiss Alps past Cologne to the North Sea."], null], ["Thames", "river", ["A giant barrier across this river protects a capital city from storm floods.", "This river froze so solidly in some cold winters that Londoners held “frost fairs” on the ice.", "This river’s source is a spring in the Cotswold Hills."], ["Oxford and Windsor Castle are on this river.", "The Tower of London and the Houses of Parliament stand beside this river.", "Tower Bridge crosses this river."], ["Name this river that flows through London."], null], ["Colorado River", "river", ["Hoover Dam on this river forms Lake Mead.", "So much of this river’s water is used that it rarely reaches the sea anymore.", "John Wesley Powell led the first known trip down this river through the canyon in 1869."], ["This river begins in the Rocky Mountains and often dries up before it reaches the sea in Mexico.", "Seven states share this river’s water, including Arizona and California.", "Lake Powell is a reservoir on this river."], ["Name this river that carved the Grand Canyon."], null], ["Mekong", "river", ["In Vietnam, this river’s delta is called the River of Nine Dragons.", "A giant catfish that can weigh more than 600 pounds lives in this river.", "This river flows through or along six countries."], ["This river forms much of the border between Laos and Thailand.", "This river’s delta is one of the world’s great rice-growing regions.", "Phnom Penh, Cambodia, sits on this river."], ["Name this great river of Southeast Asia that flows from Tibet to Vietnam."], null], ["Congo River", "river", ["This river is the only major river to cross the equator twice.", "This river’s Inga Falls have more power than almost any other rapids on Earth.", "The explorer Henry Morton Stanley traveled down this river in 1877."], ["This river is the deepest river in the world, more than 700 feet deep in places.", "Joseph Conrad’s Heart of Darkness is set on this river.", "This river has the second-largest flow of any river."], ["This great river of central Africa has Kinshasa and Brazzaville facing each other across it."], null], ["Rio Grande", "river", ["In Mexico this river is called the Río Bravo.", "This river forms the U.S.–Mexico border for about 1,250 miles.", "Big Bend National Park sits in a huge curve of this river."], ["This river begins in Colorado’s San Juan Mountains and flows through Albuquerque.", "This river’s name means “big river” in Spanish.", "This river flows into the Gulf of Mexico at Brownsville, Texas."], ["Name this river that forms the border between Texas and Mexico."], null], ["Lake Superior", "lake", ["The freighter Edmund Fitzgerald sank in a storm on this lake in 1975.", "This lake holds about 10% of the world’s surface fresh water.", "Isle Royale, a national park, is an island in this lake."], ["Duluth, Minnesota, and Thunder Bay, Ontario, sit on this lake’s shores.", "This lake is the largest freshwater lake in the world by area.", "Michigan, Wisconsin and Minnesota border this lake."], ["Name this largest of the Great Lakes."], null], ["Lake Victoria", "lake", ["This lake’s outflow at Jinja, Uganda, is a source of the White Nile.", "The explorer John Hanning Speke reached this lake in 1858.", "Nile perch put into this lake in the 1950s wiped out hundreds of native fish species."], ["This lake is shared by Uganda, Kenya and Tanzania.", "This lake is the largest tropical lake in the world.", "This lake is the second-largest freshwater lake in the world by area."], ["Name this largest lake in Africa, named for a British queen."], null], ["Lake Baikal", "lake", ["This lake is home to the nerpa, the only seal that lives only in fresh water.", "This lake is about 25 million years old, the oldest lake on Earth.", "This lake sits in a rift where the land is slowly pulling apart."], ["This lake holds about a fifth of the world’s unfrozen fresh water.", "This lake freezes so thick in winter that trucks drive across it.", "This lake is in southern Russia, near Mongolia."], ["Name this deepest lake in the world, in Siberia."], null], ["Lake Titicaca", "lake", ["The Uros people live on floating islands made of reeds on this lake.", "The Inca believed their first ruler rose from this lake’s waters.", "This lake’s Isla del Sol has ancient ruins."], ["This lake is shared by Peru and Bolivia.", "This lake sits about 12,500 feet up in the Andes.", "This lake is the largest lake in South America by volume."], ["Name this largest lake in South America, often called the highest navigable lake in the world."], null], ["Great Salt Lake", "lake", ["The artist Robert Smithson built the earthwork Spiral Jetty on this lake’s north shore.", "A railroad causeway splits this lake, and the northern half turns pink from microbes that love briny water.", "This lake’s level drops when farms and cities use the rivers that feed it."], ["Brine shrimp thrive in this lake because it is too briny for fish.", "Swimmers float easily in this lake, much as in the Dead Sea.", "Millions of migrating birds stop at this lake."], ["Name this shallow lake beside Utah’s capital city, left over from ancient Lake Bonneville."], null], ["Mount Everest", "mountain", ["This mountain’s summit is made of limestone that once lay on the floor of an ancient sea.", "This mountain’s peak is called Chomolungma in Tibetan and Sagarmatha in Nepali.", "This mountain was named for a British surveyor general of India."], ["Tenzing Norgay and Edmund Hillary first reached this mountain’s top in 1953.", "This mountain is about 29,000 feet high.", "Climbers of this mountain start from base camps in Nepal or Tibet."], ["Name this highest mountain in the world, on the border of Nepal and China."], null], ["Denali", "mountain", ["From this mountain’s base to its top it rises about 18,000 feet, more than Everest rises above its high plateau.", "This mountain’s name comes from a Koyukon word meaning “the high one.”", "This mountain’s top was first reached in 1913."], ["This mountain’s summit, about 20,300 feet high, is the highest point in North America.", "This mountain is in the Alaska Range.", "This mountain’s peak is the highest point in North America."], ["Name this tallest mountain in Alaska, in a national park of the same name."], null], ["Mount Kilimanjaro", "mountain", ["This mountain has three volcanic cones: Kibo, Mawenzi and Shira.", "Ernest Hemingway wrote a short story about the snows on this mountain’s top.", "This mountain’s glaciers have shrunk by more than 80% in the last century."], ["This mountain’s snowy summit sits just south of the equator.", "This mountain is the tallest freestanding mountain in the world.", "This mountain is a dormant volcano."], ["Name this highest mountain in Africa, in Tanzania."], null], ["Mount Fuji", "mountain", ["This mountain’s last eruption was in 1707.", "This mountain is actually three volcanoes stacked on top of one another.", "The artist Hokusai made a famous series of prints called Thirty-Six Views of this mountain."], ["Climbers often hike this mountain overnight to watch the sunrise from the top.", "This mountain is a sacred symbol of Japan.", "This mountain rises about 12,400 feet."], ["Name this highest mountain in Japan, a snow-capped volcano near Tokyo."], null], ["Mount Vesuvius", "mountain", ["This volcano’s most recent eruption was in 1944, during World War II.", "Pliny the Younger described this volcano’s most famous eruption in letters to the historian Tacitus.", "About 3 million people live near this volcano, making it one of the world’s most dangerous volcanoes."], ["This volcano looms over the Bay of Naples.", "This volcano is in southern Italy.", "This volcano’s eruption in 79 CE also buried the town of Herculaneum."], ["Name this volcano that buried Pompeii."], null], ["Himalayas", "range", ["These mountains’ name comes from Sanskrit words meaning “home of snow.”", "Fossils of sea creatures are found high in these mountains.", "These mountains’ glaciers feed rivers that supply water to more than a billion people."], ["These mountains formed when India crashed into the rest of Asia, and they are still growing taller.", "These mountains hold all ten of the world’s highest peaks.", "These mountains stretch across Nepal, Bhutan, India, China and Pakistan."], ["Name these mountains that include Mount Everest."], null], ["Andes", "range", ["Aconcagua, the highest peak outside Asia, is in these mountains.", "Ojos del Salado in these mountains is the world’s highest active volcano.", "Llamas and alpacas were first domesticated in these mountains."], ["The Inca built Machu Picchu high in these mountains.", "These mountains run through seven countries, from Venezuela to Argentina.", "The city of La Paz, Bolivia, sits high in these mountains."], ["Name this longest mountain range in the world, along the west coast of South America."], null], ["Rocky Mountains", "range", ["The Continental Divide runs along these mountains’ crest.", "These mountains’ highest peak is Mount Elbert in Colorado.", "Lewis and Clark struggled to cross these mountains in 1805."], ["Pikes Peak and Longs Peak are in these mountains.", "Yellowstone and Glacier National Parks are in these mountains.", "These mountains are the largest mountain system in North America."], ["These mountains stretch from western Canada to New Mexico, with Denver at their foot."], null], ["Alps", "range", ["Hannibal crossed these mountains with war elephants to attack Rome.", "Ötzi the Iceman, a man who died over 5,000 years ago, was found frozen in these mountains.", "These mountains’ highest peak is Mont Blanc, on the French-Italian border."], ["The Matterhorn and Mont Blanc are in these mountains.", "The Winter Olympics have been held in these mountains many times.", "The Rhine and the Rhône begin in these mountains."], ["Name this best-known mountain range in Europe, in Switzerland, Austria, France and Italy."], null], ["Appalachian Mountains", "range", ["Mount Mitchell in North Carolina is the highest peak in these mountains.", "These mountains once stood as tall as the Himalayas, hundreds of millions of years ago.", "The Great Smoky Mountains are part of these mountains."], ["A famous hiking trail follows these mountains about 2,200 miles from Georgia to Maine.", "These mountains stretch from Alabama into Canada.", "Coal mining has long been important in these mountains."], ["Name this old, worn-down mountain range of the eastern United States."], null], ["Ural Mountains", "range", ["These mountains’ highest peak is Mount Narodnaya.", "These mountains are among the oldest mountains on Earth, more than 250 million years old.", "The city of Yekaterinburg lies in these mountains."], ["These mountains are often used as the dividing line between Europe and Asia.", "These mountains are rich in minerals like iron, copper and gems.", "These mountains stretch about 1,500 miles from the Arctic Ocean toward Kazakhstan."], ["Name this mountain range that runs north to south across western Russia."], null], ["Sierra Nevada", "range", ["Lake Tahoe sits high in these mountains.", "The Donner Party was trapped by snow in these mountains in 1846.", "Giant sequoias, the world’s largest trees, grow in these mountains."], ["Mount Whitney, the highest peak in the lower 48 states, is in these mountains.", "Gold found in these mountains’ foothills started the California Gold Rush.", "These mountains’ name means “snowy mountain range” in Spanish."], ["Name this California mountain range that holds Yosemite National Park."], null], ["Atlas Mountains", "range", ["Toubkal is the highest peak in these mountains.", "Barbary macaques, the only wild monkeys in North Africa, live in these mountains.", "The Berber people have lived in these mountains for thousands of years."], ["These mountains stretch across Morocco, Algeria and Tunisia.", "These mountains separate the Mediterranean coast from the Sahara.", "Snow covers the highest peak in these mountainss in winter."], ["Name this North African range named for a Greek Titan who held up the sky."], null], ["Sahara", "desert", ["The Tibesti and Ahaggar Mountains rise out of this desert.", "About 6,000 years ago, much of this desert was green grassland with lakes.", "This desert’s name comes from the Arabic word for “desert.”"], ["This desert covers large parts of eleven countries, including Algeria, Libya and Mali.", "This desert is about the size of the United States.", "Camel caravans crossed this desert to trade gold and salt."], ["Name this largest hot desert in the world, in North Africa."], null], ["Gobi", "desert", ["In the 1920s, Roy Chapman Andrews found the first known dinosaur eggs in this desert.", "Wild Bactrian camels, with two humps, live in this desert.", "The Flaming Cliffs in this desert are famous for dinosaur fossils."], ["This desert is a cold desert covering southern Mongolia and northern China.", "This desert lies in the rain shadow of the Himalayas.", "This desert’s temperatures can swing from below −40°F in winter to over 100°F in summer."], ["Name this Asian desert whose name is a Mongolian word for “desert.”"], null], ["Atacama", "desert", ["Scientists test Mars rovers in this desert because its soil is so much like Mars.", "Huge telescopes are built there because this desert’s skies are so clear.", "Mummies made by the Chinchorro people in this desert are older than Egypt’s."], ["Some of this desert’s weather stations have never recorded any rain.", "This desert lies between the Andes and the Pacific.", "This desert is one of the driest places on Earth."], ["Name this extremely dry desert of northern Chile."], null], ["Antarctic Desert", "desert", ["This desert’s Dry Valleys have had no ice or snow on the ground for about two million years.", "Vostok Station in this desert recorded Earth’s coldest air temperature, −128.6°F, in 1983.", "Lake Vostok lies buried under more than two miles of ice in this desert."], ["This desert counts as the world’s largest desert because so little snow falls there each year.", "This desert holds about 70% of the world’s fresh water as ice.", "Emperor penguins breed on this desert in winter."], ["Name this cold desert that covers the continent around the South Pole."], null], ["Kalahari", "desert", ["Meerkats and the San people make their homes in this desert.", "The Okavango River ends in a huge inland delta at this desert’s edge instead of reaching the sea.", "This desert’s red sand gets its color from iron oxide."], ["This desert covers most of Botswana.", "This desert also covers parts of Namibia and South Africa.", "This desert gets more rain than a true desert and supports grasses and acacia trees."], ["Name this large, sandy desert of southern Africa."], null], ["Mojave", "desert", ["Joshua trees grow mainly in this desert.", "Edwards Air Force Base, where Chuck Yeager broke the sound barrier, is in this desert.", "This desert’s Badwater Basin is the lowest point in North America."], ["Death Valley, the hottest place on Earth, is in this desert.", "This desert lies in parts of California, Nevada, Utah and Arizona.", "This desert is the driest desert in North America."], ["Name this desert of California and Nevada where Las Vegas lies."], null], ["Sonoran", "desert", ["The saguaro cactus grows in the wild almost only in this desert.", "Organ pipe cacti have a national monument named for them in this desert.", "This desert gets two rainy seasons a year, so it has more kinds of plants than most deserts."], ["Phoenix and Tucson lie in this desert.", "This desert extends into Baja California.", "The Gila monster, a venomous lizard, lives in this desert."], ["Name this desert that covers southern Arizona and northwestern Mexico."], null], ["Arabian Desert", "desert", ["This desert’s Rub’ al Khali, or Empty Quarter, is the largest sea of sand in the world.", "Oases in this desert have grown date palms for thousands of years.", "The oryx, an antelope once extinct in the wild in this desert, was brought back by zoos."], ["This desert covers most of the land ruled by the Saudi royal family.", "This desert also covers parts of Yemen, Oman and the United Arab Emirates.", "Huge oil fields lie beneath this desert."], ["Name this desert on the peninsula between the Red Sea and the Persian Gulf."], null], ["Namib", "desert", ["This desert’s red dunes at Sossusvlei are among the tallest on Earth.", "The strange plant Welwitschia in this desert can live more than 1,000 years with just two leaves.", "Shipwrecks litter this desert’s coast because of fog and rough seas."], ["Beetles in this desert drink water that collects from fog blowing in off the Atlantic.", "This desert runs along the Atlantic coast of southwestern Africa.", "This desert is thought to be the oldest desert on Earth."], ["Name this ancient desert along the Skeleton Coast of southwest Africa."], null]];
+  var GROUP = {"ocean": "a", "lake": "a", "river": "b", "mountain": "c", "range": "c", "desert": "d"};
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  var deck = [];
+  function make(warmup){
+    if (!deck.length) deck = shuffle(W.slice());
+    var w = deck.pop(), name = w[0];
+    // wrong choices: the same kind of object first (gods with gods, heroes with heroes), then anything
+    var same = shuffle(W.filter(function(x){ return x !== w && x[1] === w[1]; }));
+    var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
+    var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
+    var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
+    function tenPts(e){ return /^Name th/.test(e) ? "For 10 points, n" + e.slice(1) : "For 10 points: " + e; } // "Name this ..." giveaways read "For 10 points, name this ..."
+    var easy0 = pick(w[4]), segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], [tenPts(easy0)]), html = "";
+    var easyClue = easy0.replace(/^Name (this|these) /, ""); easyClue = easyClue.charAt(0).toUpperCase() + easyClue.slice(1);
+    // clue order: question 1 is a warm-up that starts with the giveaway (easy-medium-hard);
+    // after that, 5 in 9 go hard-medium-easy and 4 in 9 go medium-hard-easy ("For 10 points" marks the giveaway when it is last)
+    if (warmup) segs = segs.map(function(x){ return x.replace("For 10 points: ", "").replace(/^For 10 points, n/, "N"); }).reverse();
+    else if (Math.random() < 4 / 9){ var t0 = segs[0]; segs[0] = segs[1]; segs[1] = t0; }
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
+    segs.forEach(function(seg, si){
+      seg.split(/\s+/).forEach(function(word, wi){
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+      });
+    });
+    return { id: name, probH: esc(name), ansH: esc(name),
+      bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(easyClue) };
+  }
+  return { make: make };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
+
+  var level = "all", clueOrder = "hard", dur = 0, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+  var roundLog = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = MythGen.make(attempted === 0); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "physgeo:points"; }
+  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
+  // Race scoring: the most right answers wins; ties go to the faster time.
+  function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
+  function timeScore(){ return rawSecs(); }
+  function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    var l = lbGet();
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = "pts-all:" + QN;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = (r.score * 5) + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "physical-geo";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  // After posting: "Posted as X · Change name". Changing the name renames the score that was just posted
+  // (for when a student plays on a computer that has someone else's name saved), and is used for later rounds too.
+  function nameChanger(msg, name, posted, onRenamed){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div><p class=\"cb-note\"></p>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button"), note = wrap.querySelector(".cb-note");
+      inp.value = name; inp.focus(); inp.select();
+      function remember(n){ try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){} }
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        var canRename = n && n !== name && posted && posted.posted && posted.key;
+        if (!canRename){
+          remember(n);
+          wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+          if (n) wrap.querySelector("b").textContent = n;
+          return;
+        }
+        b.disabled = true; inp.disabled = true; note.textContent = "Changing the name…";
+        cbCall({action: "rename", sheet: posted.sheet || "", id: posted.posted, key: posted.key, name: n})
+          .then(function(d){
+            if (!d || !d.ok){ b.disabled = false; inp.disabled = false; note.textContent = (d && d.error) || "That didn’t work. Try again."; return; }
+            remember(n);
+            wrap.remove();
+            msg.textContent = d.rank > 0 ? "Changed to " + n + ". You’re #" + d.rank + " in the class." : "Changed to " + n + ".";
+            nameChanger(msg, n, d, onRenamed);
+            if (onRenamed) onRenamed(d);
+          })
+          .catch(function(){ b.disabled = false; inp.disabled = false; note.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name, d, function(r){ cbData = r; cbMine = r.id; cbRender(); });
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    title.textContent = "Done!";
+    var miss = attempted - correct, ts = timeScore();
+    els.best.className = "";
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
+    if (lbQualifies(ts, attempted)){
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent += rank === 0 ? " New personal best!" : " That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false; overAt = 0;
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  // Words appear 5 per second, with a 1 second pause before each new clue (at each "/")
+  function startReveal(){
+    clearTimeout(revealTimer);
+    var items = els.prob.querySelectorAll(".clue .w"), shown = 0;
+    function next(){
+      if (shown >= items.length) return;
+      items[shown].classList.add("on"); shown++;
+      if (shown < items.length) revealTimer = setTimeout(next, items[shown].classList.contains("pause") ? 1000 : 200);
+    }
+    next();
+  }
+  function revealAll(){
+    clearTimeout(revealTimer);
+    els.prob.querySelectorAll(".clue .w").forEach(function(w){ w.classList.add("on"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
+    revealAll();
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
+    roundLog.push({p: cur, ok: ok, pick: i});
+    attempted++;
+    if (ok){ correct++; plusOne("+" + gain); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    var last = !dur && attempted >= QN;
+    if (last) overAt = performance.now(); // the race clock stops at the last answer
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (last){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, last ? 2000 : (ok ? 300 : 1200)); // pause 2 seconds on the last question so the result can be seen
+  }
+
+  function renderRecap(){
+    var box = document.getElementById("recap"); if (!box) return; // (no recap in trivia races)
+    box.innerHTML = "<h3>Your round</h3><ol class=\"recap-list\">" + roundLog.map(function(d){
+      return "<li>" + (d.ok ? "<span class=\"rc-ok\">✓ " + d.p.ansH + "</span>"
+        : "<span class=\"rc-bad\">✗ <s>" + d.p.optH[d.pick] + "</s></span> <span class=\"rc-fix\">" + d.p.ansH + "</span>") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function finish(){
+    state = "over"; overAt = overAt || performance.now();
+    renderRecap();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = true; // trivia races show only the leaderboards, no review list
+    els.clean.hidden = true;
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else if (setting === "order") clueOrder = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>

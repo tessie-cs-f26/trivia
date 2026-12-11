@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbfbf7; --ink:#1d2a5c; --muted:#6b7394; --line:#d9dcea; --field:#ffffff;
+  --unit:#e9b414; --rod:#3a6fd0; --good:#1f8456; --bad:#c9403a;
+  --goodbg:#e3f4ea; --badbg:#fbe7e5;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+    --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+    --goodbg:#163a2e; --badbg:#47202a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#131933; --ink:#eef0fa; --muted:#9aa2c4; --line:#2c3560; --field:#1b2347;
+  --unit:#f2c230; --rod:#6f9ef0; --good:#4cc48b; --bad:#ff7a73;
+  --goodbg:#163a2e; --badbg:#47202a;
+  color-scheme:dark;
+}
+html{height:100%; scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0; min-height:100%;
+  background:var(--paper); color:var(--ink);
+  font-family:"Lexend", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1.45;
+}
+.app{max-width:40rem; margin:0 auto; padding:1.25rem 1.25rem 2rem}
+header{display:flex; align-items:center; gap:.85rem}
+.logo{flex:none; width:3.6rem; height:3.6rem; border-radius:12px; background:var(--rod); color:var(--unit); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.6rem}
+.logo sup{font-size:.55em; color:var(--unit); margin-left:.05em}
+h1{margin:0; font-size:2rem; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.sub{margin:.35rem 0 0; color:var(--muted); font-size:.95rem; max-width:34rem}
+
+details.rules{margin:.9rem 0 0; font-size:.92rem}
+details.rules summary{cursor:pointer; color:var(--rod); font-weight:500}
+details.rules ul{margin:.4rem 0 0; padding-left:1.2rem}
+details.rules li{margin:.25rem 0}
+
+.settings{display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; margin:1.1rem 0 1rem}
+.seg{display:flex; align-items:center; gap:.5rem}
+.seg-name{font-size:.85rem; color:var(--muted)}
+.seg-btns{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; padding:2px; background:var(--field)}
+.seg-btns button{
+  font:inherit; font-size:.88rem; color:var(--ink); background:transparent; border:0;
+  padding:.35rem .8rem; border-radius:999px; cursor:pointer;
+}
+.seg-btns button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.seg-btns button:disabled{cursor:not-allowed; opacity:.55}
+button:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+
+.stats{display:flex; justify-content:space-between; align-items:flex-end; margin-top:.5rem}
+.stat{display:flex; flex-direction:column}
+.stat.right{align-items:flex-end}
+.big{font-size:2.4rem; font-weight:700; line-height:1}
+.of{color:var(--muted); font-weight:500}
+.lbl{font-size:.8rem; color:var(--muted)}
+.timebar{height:6px; background:var(--line); border-radius:3px; margin:.6rem 0 0; overflow:hidden}
+#timefill{height:100%; width:100%; background:var(--rod); transform-origin:left center}
+#timefill.low{background:var(--bad)}
+
+.stage{min-height:22rem; display:flex; flex-direction:column; justify-content:center; padding:1.25rem 0}
+[hidden]{display:none !important}
+
+.ready{text-align:center}
+.ready p{font-size:1.3rem; margin:0 0 1rem}
+.kbd{display:inline-block; border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:0 .4em; font-size:.9em; background:var(--field)}
+.primary{
+  font:inherit; font-weight:700; font-size:1.1rem; color:var(--paper); background:var(--rod);
+  border:0; border-radius:999px; padding:.7rem 1.6rem; cursor:pointer;
+}
+
+/* math */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em}
+.fr > span:first-child{border-bottom:.07em solid currentColor; padding:0 .12em .04em}
+.fr > span:last-child{padding:.04em .12em 0}
+.ex{font-size:.55em; vertical-align:super; margin-left:.04em; white-space:nowrap}
+.math{white-space:nowrap}
+.rad{display:inline-flex; align-items:flex-start; white-space:nowrap}
+.rad .idx{font-size:.42em; margin:.3em -.55em 0 0; font-weight:500}
+.rad .rs{font-weight:300; font-size:1.3em; line-height:1; margin-top:-.08em; margin-right:-.06em}
+.rad .rc{border-top:.075em solid currentColor; margin-top:.1em; padding:.06em .12em 0; line-height:1.1}
+
+.pl{font-size:1.6em; font-weight:400; line-height:1; vertical-align:-.12em}
+.ex.hi{vertical-align:1.25em}
+
+.board{display:flex; flex-direction:column; gap:.4rem; align-items:center; text-align:center}
+.row.done{font-size:1.05rem; color:var(--muted); min-height:1.9em; display:flex; gap:.4em; align-items:center; justify-content:center}
+.row.done .ok{color:var(--good); font-weight:700}
+.row.done .no{color:var(--bad); font-weight:700}
+.row.fresh{animation:popg .35s ease-out}
+@keyframes popg{from{transform:translateY(.4rem); opacity:.2}to{transform:none; opacity:1}}
+.prob{margin:.3rem 0 1rem; max-width:32rem}
+.prob .yr{font-size:clamp(2.6rem, 11vw, 3.8rem); font-weight:700; line-height:1.05}
+.prob .issue{font-size:1.1rem; margin-top:.4rem}
+.prob .ask{font-size:.9rem; color:var(--muted); margin:0 0 .5rem}
+.chars{list-style:none; margin:0 auto; padding:0; width:min(100%, 22rem); display:flex; flex-direction:column; gap:.3rem; max-width:24rem}
+.clue{max-width:34rem; margin:.4rem auto 0; text-align:left; font-size:1.08rem; line-height:1.6; min-height:7.5em}
+.clue .w{visibility:hidden}
+.clue .w.on{visibility:visible}
+.clue .slash{color:var(--muted); font-weight:700}
+.seg-btns{flex-wrap:wrap}
+.chars li{visibility:hidden; font-size:1.2rem; font-weight:500; padding:.35rem .8rem; border-radius:10px; background:var(--field); border:1.5px solid var(--line)}
+.chars li.on{visibility:visible; animation:popg .3s ease-out}
+.chars li.new{border-color:var(--rod)}
+.chars li.main{font-weight:700}
+.chars li.main::before{content:"★ "; color:var(--unit)}
+.prob .eq{color:var(--muted); font-weight:500; margin-left:.25em}
+
+.choice .math{white-space:normal; text-align:center}
+.choices{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); max-width:34rem !important; gap:.7rem; width:100%; max-width:30rem}
+.choice{
+  position:relative; min-width:0; overflow-wrap:break-word; padding-top:1.1rem !important; font:inherit; font-size:1rem; font-style:italic; font-weight:500; color:var(--ink); line-height:1.25;
+  background:var(--field); border:2px solid var(--line); border-radius:14px;
+  min-height:3.8rem; padding:.6rem .5rem; cursor:pointer; touch-action:manipulation;
+  display:flex; align-items:center; justify-content:center;
+}
+.choice:hover{border-color:var(--rod)}
+.choice .tag{font-style:normal; position:absolute; top:.35rem; left:.55rem; font-size:.75rem; color:var(--muted); font-weight:500}
+.choice.right{border-color:var(--good); background:var(--goodbg)}
+.choice.wrong{border-color:var(--bad); background:var(--badbg); animation:shake .35s ease-out}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.over{text-align:center}
+.over h2{margin:0; font-size:1.1rem; color:var(--muted); font-weight:500}
+.final{font-size:3.2rem; font-weight:700; margin:.2rem 0 0; line-height:1.1}
+.final small{display:block; font-size:1rem; font-weight:400; color:var(--muted)}
+#bestLine{margin:.6rem 0 0; font-size:1rem}
+#bestLine.new{color:var(--good); font-weight:700}
+.misses{margin:1.25rem auto 0; max-width:30rem; text-align:left}
+.misses h3{font-size:1rem; margin:0 0 .5rem; font-weight:500}
+.misses ul{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:.5rem}
+.misses li{border:1.5px solid var(--line); border-radius:10px; padding:.5rem .75rem; background:var(--field)}
+.mq{font-size:1.25rem; font-weight:500}
+.mq b{color:var(--good)}
+.mw{font-size:.88rem; color:var(--muted); margin-top:.2rem}
+.clean{margin:1rem 0 0; color:var(--good)}
+.over .actions{margin-top:1.4rem}
+.over .hint{margin:.6rem 0 0; color:var(--muted); font-size:.88rem}
+
+footer{margin-top:1.5rem; color:var(--muted); font-size:.85rem; border-top:1px solid var(--line); padding-top:.8rem}
+footer p{margin:.25rem 0}
+
+.lb{margin:1.5rem auto 0; max-width:22rem; text-align:left}
+.lb h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.lb ol{margin:0; padding:0; list-style:none; counter-reset:r; border:1.5px solid var(--line); border-radius:12px; background:var(--field); overflow:hidden}
+.lb li{counter-increment:r; display:flex; gap:.6rem; align-items:baseline; padding:.35rem .8rem; border-top:1px solid var(--line)}
+.lb li:first-child{border-top:0}
+.lb li::before{content:counter(r); width:1.4rem; color:var(--muted); font-size:.85rem}
+.lb .lb-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.lb .lb-s{font-weight:700}
+.lb .lb-s small{font-weight:400; color:var(--muted)}
+.lb li.me{background:color-mix(in srgb, var(--rod) 18%, transparent); font-weight:700}
+.lb-note{color:var(--muted); font-size:.9rem; text-align:center; margin:0}
+.lb-clear{display:block; margin:.5rem auto 0; font:inherit; font-size:.8rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer}
+.save{margin:.9rem auto 0; max-width:22rem; text-align:left}
+.save label{display:block; font-size:.9rem; color:var(--muted); margin-bottom:.3rem}
+.save-row{display:flex; gap:.5rem}
+.save input{flex:1; min-width:0; font:inherit; font-size:1rem; padding:.55rem .9rem; border:1.5px solid var(--line); border-radius:999px; background:var(--field); color:var(--ink)}
+.save input:focus-visible{outline:3px solid var(--unit); outline-offset:1px}
+.primary.small{font-size:.95rem; padding:.55rem 1.1rem}
+
+.cb{margin-top:1.4rem}
+.cb .cb-note{font-size:.8rem; color:var(--muted); margin:.4rem 0 .7rem; text-align:center}
+.cb .cb-msg{font-size:.9rem; text-align:center; margin:.4rem 0 .6rem}
+.cb .cb-msg.err{color:var(--bad)}
+.cb .cb-msg.okm{color:var(--good); font-weight:700}
+
+.home-link{display:inline-block; margin-left:.6rem; font:inherit; font-weight:700; font-size:1.1rem; color:var(--rod); background:transparent; border:2px solid var(--rod); border-radius:999px; padding:.6rem 1.4rem; text-decoration:none}
+.home-link:focus-visible{outline:3px solid var(--unit); outline-offset:2px}
+.top-home{display:inline-block; font-size:.85rem; color:var(--muted); text-decoration:none; margin-bottom:.6rem}
+.top-home:hover{color:var(--rod)}
+
+@media (prefers-reduced-motion: reduce){
+  .row.fresh,.choice.wrong{animation:none}
+}
+.cb-toggle{text-align:center; margin:.5rem 0 0}
+.cb-tbtn{font:inherit; font-size:.85rem; color:var(--muted); background:none; border:0; text-decoration:underline; cursor:pointer; padding:.2rem .4rem}
+.cb-tbtn:hover{color:inherit}
+.recap{margin:1rem auto 0; max-width:34rem; text-align:left}
+.recap h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.recap-list{margin:0; padding:0 0 0 1.6rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field)}
+.recap-list li{padding:.35rem .6rem .35rem .2rem; border-top:1px solid var(--line); font-size:.92rem; line-height:1.4}
+.recap-list li:first-child{border-top:0}
+.rc-q{color:var(--muted)}
+.rc-ok{color:var(--good); font-weight:700}
+.rc-bad{color:var(--bad); font-weight:700}
+.rc-fix{color:var(--good); font-weight:700}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+.choice .math{font-style:normal}
+.cb-start{margin:1rem auto 0; max-width:22rem}
+.cb-start h3{font-size:.95rem; font-weight:500; color:var(--muted); margin:0 0 .45rem; text-align:center}
+.cb-start ol{margin:0; padding:0 0 0 1.8rem; border:1.5px solid var(--line); border-radius:12px; background:var(--field); text-align:left}
+.cb-start li{padding:.3rem .6rem .3rem .2rem; border-top:1px solid var(--line); display:flex; gap:.5rem; align-items:baseline}
+.cb-start li:first-child{border-top:0}
+.cb-start .n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cb-start .s{font-weight:700}
+.cb-start li.me{font-weight:700; color:var(--rod)}
+.cb-who{font-size:.85rem; color:var(--muted); text-align:center; margin:.2rem 0 .4rem}
+.cb-who b{color:var(--ink)}
+.plus1{position:absolute; font-size:1.6rem; font-weight:700; line-height:1; color:var(--good, #1f8456); pointer-events:none; white-space:nowrap; animation:plusUp .9s ease-out forwards}
+@keyframes plusUp{0%{opacity:0; transform:translateY(.4rem) scale(.8)} 20%{opacity:1; transform:translateY(0) scale(1.15)} 100%{opacity:0; transform:translateY(-1.6rem) scale(1)}}
+@media (prefers-reduced-motion: reduce){ .plus1{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <a class="top-home" href="./" data-home>← All trivia games</a>
+  <header>
+    <div class="logo" aria-hidden="true">🧬</div>
+    <div>
+      <h1>Life Science</h1>
+      <p class="sub">Middle school biology: cells, body systems, anatomy, genetics, ecology, plants and evolution. Three clues each: buzz in as soon as you know.</p>
+    </div>
+  </header>
+
+  <details class="rules">
+    <summary>How it works</summary>
+    <ul>
+      <li>Like a quiz bowl tossup: three clues appear word by word, a hard clue and a medium clue in either order, then a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>Each answer has three hard and three medium clues, so the same one can come with different clues next time.</li>
+      <li>64 answers: 12 on cells, 21 on body systems and anatomy, 8 on genetics, 15 on ecology and plants, and 8 on classification and evolution.</li>
+      <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
+      <li><strong>Clue order:</strong> question 1 is a warm-up: its clues run backward, giveaway first and hardest last. After that, the clues go hardest first a little more than half the time; otherwise the medium clue comes first, then the hard one, then the giveaway. “For 10 points” marks the giveaway when it comes last, and the 15 points always last through the first five words of the second clue.</li>
+    </ul>
+  </details>
+
+  <div class="settings">
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span class="big" id="time">2:00</span><span class="lbl" id="tlbl">time left</span></div>
+    <div class="stat right" aria-live="polite"><span class="big" id="right">0</span><span class="lbl" id="tried">points</span></div>
+  </div>
+  <div class="timebar"><div id="timefill"></div></div>
+
+  <main class="stage">
+    <section class="ready" id="readyView">
+      <p>Press <span class="kbd">Space</span> or <span class="kbd">Enter</span> to start</p>
+      <button type="button" class="primary" id="startBtn">Start</button>
+      <div class="cb-start" id="cbStart" hidden></div>
+      <div class="lb" id="lbReady"></div>
+    </section>
+
+    <section id="playView" hidden>
+      <div class="board">
+        <div id="history"></div>
+        <div class="prob" id="prob" aria-live="polite"></div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </section>
+
+    <section class="over" id="overView" hidden>
+      <h2 id="overTitle">Time’s up</h2>
+      <p class="final"><span id="fRight">0</span><small><span id="fTried"></span></small></p>
+      <p id="bestLine"></p>
+      <div class="lb cb" id="classBoard" hidden></div>
+      <div class="lb" id="lbOver"></div>
+      <div class="misses" id="missWrap" hidden>
+        <h3>Terms to review</h3>
+        <ul id="missList"></ul>
+      </div>
+      <p class="clean" id="cleanLine" hidden>No misses this round.</p>
+      <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Click or tap a choice, or press <span class="kbd">1</span>–<span class="kbd">6</span> (or <span class="kbd">A</span>–<span class="kbd">F</span>). <span class="kbd">X</span> resets.</p>
+  </footer>
+</div>
+
+<script src="scores-config.js"></script>
+<script>
+// a "+1" that floats up beside the score when an answer is right
+function plusOne(text, el){
+  el = el || document.getElementById("right");
+  if (!el) return;
+  var par = el.parentNode;
+  if (getComputedStyle(par).position === "static") par.style.position = "relative";
+  var f = document.createElement("span");
+  f.className = "plus1"; f.textContent = text || "+1";
+  par.appendChild(f);
+  // put it to the left of the score, unless the score sits at the left edge of the screen
+  var left = el.getBoundingClientRect().left > f.offsetWidth + 12 ? el.offsetLeft - f.offsetWidth - 6 : el.offsetLeft + el.offsetWidth + 6;
+  f.style.left = left + "px"; f.style.top = (el.offsetTop - 4) + "px";
+  setTimeout(function(){ f.remove(); }, 900);
+}
+/*GEN*/
+var MythGen = (function(){
+  // [name, category, hard clues, medium clues, easy clues, Roman-name clue]; hard, medium, then the Roman name (if any), then the giveaway
+  var W = [["Nucleus", "cells", ["This organelle is wrapped in a double membrane with pores, and a dark spot inside it makes ribosomes.", "Robert Brown named this organelle in 1831 while studying orchid cells.", "Red blood cells in mammals push this organelle out as they mature."], ["Bacteria do not have this organelle, which is what makes them prokaryotes.", "This organelle holds the chromosomes.", "This organelle’s membrane is called the nuclear envelope."], ["Name this control center of the cell, which holds its DNA."], null], ["Mitochondrion", "cells", ["This organelle has its own small loop of DNA, which you inherit only from your mother.", "Muscle and heart cells have thousands of this organelle because they need so much energy.", "Lynn Margulis argued this organelle began as a bacterium that moved into another cell."], ["This organelle’s folded inner membranes are called cristae.", "This organelle turns glucose and oxygen into usable energy called ATP.", "This organelle has a smooth outer membrane and a folded inner one."], ["Name this powerhouse of the cell, where cellular respiration releases energy from food."], null], ["Chloroplast", "cells", ["Stacks of disc-shaped thylakoids inside this organelle are called grana.", "Algae and plants have this organelle, but fungi do not.", "In autumn, the green pigment in this organelle breaks down, revealing yellow and orange colors."], ["Like the powerhouse organelle, this organelle has its own DNA and probably came from bacteria long ago.", "This organelle has its own double membrane and its own ribosomes.", "This organelle turns light energy into chemical energy stored in sugar."], ["Name this green organelle in plant cells where photosynthesis happens."], null], ["Cell membrane", "cells", ["This cell structure is made of two layers of phospholipids, with heads that like water and tails that avoid it.", "Proteins float in this cell structure like icebergs in a sea, a picture called the fluid mosaic model.", "Cholesterol in this cell structure helps keep it from getting too stiff or too runny."], ["This cell structure is “selectively permeable,” letting some substances through but not others.", "Plant cells have this cell structure just inside the cell wall.", "Diffusion and osmosis happen across this cell structure."], ["Name this thin, flexible outer boundary that controls what enters and leaves an animal cell."], null], ["Cell wall", "cells", ["In fungi this cell structure is made of chitin, the same material as insect shells.", "Bacteria have this cell structure, made of a material that penicillin attacks.", "Fiber in food, like celery strings, is mostly made of this cell structure."], ["In plants this cell structure is made of cellulose.", "This cell structure helps a plant stand upright.", "This cell structure lies outside the cell membrane."], ["Name this stiff outer layer that supports plant cells but is missing in animal cells."], null], ["Ribosome", "cells", ["This organelle has a large and a small subunit made of RNA and protein.", "This organelle reads messenger RNA three letters at a time.", "Unlike most cell parts, this organelle has no membrane around it."], ["Thousands of this organelle dot the rough endoplasmic reticulum.", "Some copies of this organelle float freely in the cytoplasm.", "This organelle links amino acids into chains."], ["Name this tiny structure that builds proteins."], null], ["Golgi apparatus", "cells", ["This organelle is a stack of flattened sacs named for an Italian scientist who described it in 1898.", "Proteins enter this organelle on its “cis” side and leave from its “trans” side.", "This organelle adds sugars to proteins, like attaching shipping labels."], ["This organelle modifies proteins and sends them off in little bubbles called vesicles.", "Vesicles from the endoplasmic reticulum carry proteins to this organelle.", "This organelle is found in both plant and animal cells."], ["Name this organelle that packages and ships proteins, like a cell’s post office."], null], ["Lysosome", "cells", ["This organelle’s inside is acidic, and it is common in animal cells but rare in plant cells.", "This organelle has been called the cell’s “suicide bag” because its enzymes can digest the whole cell.", "Tay-Sachs disease happens when one of this organelle’s enzymes is missing."], ["White blood cells use many of this organelle to destroy germs they swallow.", "This organelle is like the cell’s recycling center.", "This organelle is a small sac surrounded by a membrane."], ["Name this organelle that uses enzymes to break down wastes and worn-out cell parts."], null], ["Vacuole", "cells", ["When this organelle loses water, a plant wilts.", "A tiny pond creature called a paramecium has a contractile kind of this organelle that pumps out extra water.", "In plant cells, this organelle can fill up to 90% of the space."], ["This organelle’s pressure against the cell wall keeps a plant cell firm.", "This organelle can store food, water and wastes.", "Animal cells have several small copies of this organelle, if any."], ["Name this storage sac that holds water, especially the large central one in plant cells."], null], ["Osmosis", "cells", ["A carrot left in salt water goes limp because of this process.", "Doctors give saline instead of pure water in IVs to prevent this process from bursting blood cells.", "Raisins left in water swell up because of this process."], ["This process moves water across a membrane toward the side with more dissolved substances.", "This process needs a membrane that lets water through but not some other substances.", "This process is a kind of passive transport that needs no energy."], ["Name this process, the diffusion of water across a cell membrane."], null], ["Mitosis", "cells", ["This kind of cell division’s stages are prophase, metaphase, anaphase and telophase.", "During this kind of cell division, chromosomes line up across the middle of the cell on a structure called the spindle.", "Cancer is cells doing this kind of cell division out of control."], ["This kind of cell division produces two daughter cells with the same number of chromosomes as the parent.", "This kind of cell division helps you grow and heal cuts.", "This kind of cell division is followed by cytokinesis, when the cytoplasm splits."], ["Name this process that divides a body cell into two identical cells."], null], ["Meiosis", "cells", ["This kind of cell division includes “crossing over,” when matching chromosomes swap pieces.", "This kind of cell division involves two divisions, called I and II.", "This kind of cell division is why siblings with the same parents look different."], ["This kind of cell division produces four cells, each with half the usual number of chromosomes.", "This kind of cell division happens in the ovaries and testes.", "The cells this kind of cell division makes have 23 chromosomes in humans."], ["Name this process that makes egg and sperm cells."], null], ["Circulatory system", "systems", ["William Harvey showed in 1628 that this body system moves in one continuous loop.", "The blood vessels of this body system, laid end to end, would stretch about 60,000 miles in an adult.", "This body system also carries hormones and helps keep body temperature steady."], ["Arteries, veins and capillaries are this body system’s pipes.", "The heart is this body system’s pump.", "This body system delivers oxygen and nutrients to every cell."], ["Name this body system that pumps blood through the body."], null], ["Respiratory system", "systems", ["The bronchi branch into tiny bronchioles inside this body system.", "Tiny hairs called cilia in this body system sweep mucus and dirt up and out.", "The amount of air this body system takes in during a normal breath is called tidal volume."], ["This body system brings oxygen into the body and removes carbon dioxide.", "Air passes through the nose, throat, trachea and bronchi in this body system.", "This body system’s alveoli are where oxygen enters the blood."], ["Name this body system that includes the lungs and windpipe."], null], ["Digestive system", "systems", ["Bile from the liver and enzymes from the pancreas help this body system do its job.", "Saliva starts breaking down starch in this body system before food is even swallowed.", "Trillions of helpful bacteria live in this body system’s large intestine."], ["Peristalsis pushes material along this body system’s tube, which is about 30 feet long in an adult.", "This body system includes the esophagus, stomach and intestines.", "Most nutrients pass into the blood through this body system’s small intestine."], ["Name this body system that breaks food down into nutrients."], null], ["Nervous system", "systems", ["This body system’s signals jump across tiny gaps called synapses.", "This body system’s signals can travel faster than 250 miles per hour.", "This body system’s autonomic part controls things you don’t think about, like heartbeat."], ["This body system is divided into a central part and a peripheral part.", "This body system’s cells are called neurons.", "Reflexes are handled by this body system, often in the spinal cord."], ["Name this body system made of the brain, spinal cord and nerves."], null], ["Endocrine system", "systems", ["The pituitary, called this body system’s “master gland,” sits at the base of the brain.", "This body system’s thyroid gland needs iodine, which is why salt is often iodized.", "This body system’s pineal gland makes melatonin, which helps you sleep."], ["This body system’s glands include the thyroid, the adrenals and part of the pancreas.", "Insulin and adrenaline are messengers in this body system.", "This body system’s glands release chemicals that act more slowly than nerve signals."], ["Name this body system that sends chemical messages called hormones through the blood."], null], ["Immune system", "systems", ["This body system’s memory cells explain why vaccines work.", "Edward Jenner used cowpox in 1796 to train this body system against smallpox.", "This body system’s thymus gland, behind the breastbone, trains T cells."], ["This body system’s white blood cells make antibodies.", "Fever is one of this body system’s ways of fighting infection.", "This body system includes the lymph nodes and spleen."], ["Name this body system that fights germs and disease."], null], ["Homeostasis", "anatomy", ["Your pancreas releasing insulin after a meal is an example of this condition.", "Walter Cannon named this condition in the 1920s, from Greek words meaning “staying the same.”", "Kidneys help with this condition by keeping the body’s water and salt in balance."], ["Shivering when you are cold and sweating when you are hot are examples of this condition.", "This condition usually works through negative feedback loops.", "Your body temperature staying near 98.6°F is an example of this condition."], ["Name this condition of keeping a stable internal environment, like a steady body temperature."], null], ["Alveoli", "anatomy", ["If these structures were spread flat, an adult’s would cover about half a tennis court.", "An adult’s lungs have about 300 to 500 million of these structures.", "A soapy liquid called surfactant keeps these structures from collapsing."], ["Each of these structures is wrapped in tiny capillaries that trade gases with the air inside.", "These structures’ walls are only one cell thick.", "Carbon dioxide leaves the blood through these structures."], ["Name these tiny air sacs in the lungs where oxygen enters the blood."], null], ["Villi", "anatomy", ["Each of these structures holds a tiny lymph vessel called a lacteal that absorbs fats.", "Each of these structures’ cells has even tinier folds called microvilli.", "In celiac disease, eating gluten damages these structures."], ["These structures make the inner surface of the small intestine much larger.", "Each of these structures has tiny capillaries inside it.", "These structures absorb nutrients into the blood."], ["Name these tiny finger-like bumps that line the small intestine."], null], ["Platelets", "anatomy", ["These blood parts are fragments of cells, broken off from giant cells in the bone marrow.", "People with hemophilia bleed too much because their blood is missing clotting factors that work with these blood parts.", "These blood parts live only about 7 to 10 days."], ["These blood parts release chemicals that build a mesh of fibrin.", "A scab forms because of these blood parts.", "These blood parts are much smaller than red or white blood cells."], ["Name these tiny blood cell pieces that help blood clot when you get a cut."], null], ["Red blood cells", "anatomy", ["These cells have no nucleus and live about 120 days.", "Each of these cells is shaped like a disc pinched in the middle, which gives it more surface area.", "Your bone marrow makes about 2 million of these cells every second."], ["These cells contain hemoglobin, a protein with iron.", "There are far more of these cells than any other blood cell.", "These cells’ color comes from iron in their hemoglobin."], ["Name these blood cells that carry oxygen."], null], ["Heart", "anatomy", ["This organ’s natural pacemaker is called the sinoatrial node.", "This organ beats about 100,000 times a day.", "This organ’s right side pumps blood to the lungs, and its left side pumps blood to the body."], ["This organ’s valves make the “lub-dub” sound.", "This organ’s upper chambers are atria, and its lower chambers are ventricles.", "This organ is made of cardiac muscle."], ["Name this four-chambered muscular organ that pumps blood."], null], ["Liver", "anatomy", ["This organ is the only organ that can regrow to full size after part of it is removed.", "This organ stores sugar as glycogen and releases it when blood sugar drops.", "This organ does more than 500 different jobs in the body."], ["This organ makes bile and removes toxins from the blood.", "Bile from this organ helps digest fats.", "The gallbladder sits beneath this organ."], ["Name this largest internal organ, on the right side under the ribs."], null], ["Skin", "anatomy", ["This organ’s outer layer is the epidermis, and the layer below is the dermis.", "In an adult, this organ weighs about 8 pounds.", "This organ makes vitamin D when sunlight hits it."], ["Melanin in this organ gives it its color.", "This organ has sweat glands that help cool the body.", "This organ protects the body from germs."], ["Name this largest organ of the human body."], null], ["Femur", "anatomy", ["This bone’s rounded head fits into a socket in the pelvis.", "This bone is stronger than concrete of the same weight.", "This bone’s lower end forms part of the knee joint with the tibia."], ["This bone is the strongest bone in the body.", "This bone connects the hip to the knee.", "This bone is in the thigh."], ["Name this thigh bone, the longest bone in the human body."], null], ["Cerebellum", "anatomy", ["This part of the brain’s name means “little brain” in Latin.", "This part of the brain holds more than half of the brain’s neurons even though it is small.", "Drinking alcohol affects this part of the brain, making it hard to walk in a straight line."], ["This part of the brain sits at the back of the head, below the largest part of the brain.", "This part of the brain helps you learn skills like riding a bike.", "This part of the brain sits under the back of the cerebrum."], ["Name this part of the brain that controls balance and coordination."], null], ["Cerebrum", "anatomy", ["This part of the brain’s two hemispheres are joined by the corpus callosum.", "This part of the brain’s left half controls the right side of the body.", "This part of the brain’s frontal lobe helps you plan and make decisions."], ["This part of the brain’s wrinkled surface is divided into frontal, parietal, temporal and occipital lobes.", "This part of the brain makes up about 85% of the brain’s weight.", "This part of the brain is split into left and right hemispheres."], ["Name this largest part of the brain, which handles thinking, memory and the senses."], null], ["Trachea", "anatomy", ["This airway is held open by C-shaped rings of cartilage.", "In an emergency, a doctor can cut a small opening in this airway below the voice box to help someone breathe.", "Tiny hairs called cilia line this airway and sweep out dust."], ["This airway splits into two bronchi, one for each lung.", "Air flows through this airway to the lungs.", "The epiglottis covers this airway’s opening when you swallow."], ["Name this airway, also called the windpipe."], null], ["Retina", "anatomy", ["This part of the eye’s rods see in dim light, and its cones see color.", "This part of the eye’s fovea, a tiny pit in the center, gives the sharpest vision.", "Images land on this part of the eye upside down, and the brain flips them."], ["This part of the eye has a blind spot where the optic nerve leaves the eye.", "This part of the eye contains rods and cones.", "This part of the eye sends signals to the brain through the optic nerve."], ["Name this light-sensing layer at the back of the eye."], null], ["Diaphragm", "anatomy", ["Hiccups happen when this muscle suddenly twitches.", "The phrenic nerve, from the neck, controls this muscle.", "This muscle separates the chest from the belly."], ["This muscle flattens and moves down when you inhale.", "This muscle is the main muscle used for breathing.", "This muscle is shaped like a dome."], ["Name this dome-shaped muscle under the lungs that helps you breathe."], null], ["Tendons", "anatomy", ["The Achilles is the largest of these tissues in the body.", "These tissues have very little blood supply, so they heal slowly.", "Your fingers are moved by long versions of these tissues running from muscles in your forearm."], ["These tissues are made of tough collagen fibers that do not stretch much.", "These tissues attach muscles to bones.", "When a muscle pulls on these tissues, a bone moves."], ["Name these bands of tissue that connect muscles to bones."], null], ["DNA", "genetics", ["Rosalind Franklin’s X-ray photo, called Photo 51, helped reveal this molecule’s shape.", "Each human cell holds about six feet of this molecule.", "This molecule’s name is short for a long chemical name: deoxyribonucleic acid."], ["This molecule’s bases pair up: adenine with thymine and cytosine with guanine.", "James Watson and Francis Crick described this molecule’s structure in 1953.", "This molecule is shaped like a twisted ladder."], ["Name this double-helix molecule that carries genetic information."], null], ["Chromosome", "genetics", ["This structure is made of DNA wound tightly around proteins called histones.", "The Y version of this structure is much smaller than the X version.", "People with Down syndrome have an extra copy of number 21 of this structure."], ["Humans have 23 pairs of this structure in most body cells.", "This structure carries many genes.", "Humans have 46 of this structure in most cells."], ["Name this threadlike structure in the nucleus that carries many genes."], null], ["Gene", "genetics", ["Humans have about 20,000 of this unit of heredity that code for proteins.", "The Human Genome Project mapped every human example of this unit of heredity by 2003.", "The name of this unit of heredity was coined by the Danish scientist Wilhelm Johannsen in 1909."], ["Different versions of this unit of heredity are called alleles.", "This unit of heredity is passed from parents to offspring.", "This unit of heredity is a piece of a chromosome."], ["Name this section of DNA that carries the instructions for a trait."], null], ["Gregor Mendel", "genetics", ["This scientist was a monk in what is now the Czech Republic.", "This scientist’s work was ignored until it was rediscovered in 1900, 16 years after he died.", "This scientist was the abbot of a monastery in Brno."], ["This scientist crossed tall and short pea plants to study how traits are passed on.", "This scientist discovered dominant and recessive traits.", "This scientist grew about 28,000 pea plants."], ["Name this scientist, called the father of genetics."], null], ["Punnett square", "genetics", ["This diagram was invented around 1905 by a British geneticist who studied chicken feathers.", "This diagram’s four boxes show the outcomes for a cross of two parents with one gene each.", "This diagram’s letters across the top stand for one parent’s alleles."], ["Crossing Bb with Bb in this diagram shows a 1 in 4 chance of bb.", "This diagram shows the chance of each genotype.", "This diagram uses capital letters for dominant alleles."], ["Name this grid chart used to predict the possible genotypes of offspring."], null], ["Phenotype", "genetics", ["Two organisms with BB and Bb can have the same version of this set of visible traits.", "Flamingos’ pink color is part of this set of visible traits, and it comes from the shrimp they eat.", "Height is part of this set of visible traits, and it is affected by food as well as genes."], ["This set of visible traits depends on both genes and the environment.", "This set of traits is what you can see or measure.", "Brown eyes and curly hair are part of this set of visible traits."], ["Name this term for an organism’s physical traits, like brown eyes."], null], ["Genotype", "genetics", ["For a pea plant this set of alleles might be written TT, Tt or tt.", "This genetic makeup is the same in identical twins.", "Scientists can read this genetic makeup by sequencing an organism’s DNA."], ["This term means an organism’s set of alleles for a trait.", "This genetic makeup is written with letters, like Bb.", "This genetic makeup can be homozygous or heterozygous."], ["Name this term for an organism’s genetic makeup, as opposed to its physical traits."], null], ["Mutation", "genetics", ["Ultraviolet light and X-rays can cause this kind of change.", "Sickle cell disease is caused by this kind of change: one changed letter in a gene.", "This kind of change can be passed on only if it happens in egg or sperm cells."], ["This kind of change can be harmful, helpful or have no effect at all.", "This kind of change is the main source of new variation for evolution.", "This kind of change is a change in the DNA sequence."], ["Name this permanent change in an organism’s DNA."], null], ["Producer", "ecology", ["Some organisms of this kind living near deep-sea vents use chemicals instead of sunlight.", "In the ocean, tiny drifting phytoplankton make up most of this kind of organism.", "This kind of organism is also called an autotroph."], ["This kind of organism forms the base of every food chain.", "This kind of organism uses photosynthesis.", "Grass and algae are examples of this kind of organism."], ["Name this kind of organism, like a plant, that makes its own food."], null], ["Decomposer", "ecology", ["Earthworms and many bacteria play this role.", "Without this kind of organism, dead leaves would pile up forever in a forest.", "Organisms of this kind are nature’s recyclers."], ["This kind of organism returns nutrients from dead things to the soil.", "Fungi and bacteria are examples of this kind of organism.", "This kind of organism breaks down wastes and dead matter."], ["Name this organism, like a mushroom, that breaks down dead plants and animals."], null], ["Food web", "ecology", ["Removing one species from this diagram, like sea otters, can cause big changes everywhere else.", "Arrows in this diagram point from what is eaten to what eats it.", "When wolves returned to Yellowstone, changes rippled through this diagram."], ["This diagram links many separate chains of who eats whom.", "This diagram has producers, consumers and decomposers.", "This diagram gives a more realistic picture than a single chain of who eats whom."], ["Name this diagram of all the feeding relationships in an ecosystem."], null], ["Ecosystem", "ecology", ["Ecologist Arthur Tansley named this kind of system in 1935.", "A rotting log can be a small example of this kind of system.", "Energy flows through this kind of system, while matter cycles within it."], ["This kind of system includes both biotic and abiotic factors.", "This kind of system can be as big as an ocean or as small as a pond.", "Forests, deserts and coral reefs are examples of this kind of system."], ["Name this community of living things plus their nonliving surroundings."], null], ["Mutualism", "ecology", ["Clownfish and sea anemones are a famous example of this relationship.", "Lichens are a fungus and an alga living together this way.", "Cleaner fish eating parasites off larger fish is an example of this relationship."], ["This relationship is a kind of symbiosis.", "In this relationship, both partners are better off.", "Bacteria in your gut that help digest food are an example of this relationship."], ["Name this relationship in which both species benefit, like bees and flowers."], null], ["Parasitism", "ecology", ["Tapeworms in an intestine are an example of this relationship.", "Mistletoe growing on a tree is an example of this relationship.", "Cuckoos laying eggs in other birds’ nests is a kind of this relationship."], ["In this relationship, one partner usually lives on or inside the other.", "Ticks, fleas and lice live this way.", "In this relationship, the host is harmed but usually not killed right away."], ["Name this relationship in which one species benefits and the other is harmed."], null], ["Biome", "ecology", ["Taiga, tundra and savanna are examples of this kind of region.", "The tropical rainforest kind of this region holds more than half of Earth’s land species.", "Grasslands are called pampas in South America and steppes in Asia when they are this."], ["This kind of region is defined mostly by climate and the main kinds of plants.", "This kind of region is a large area with similar climate and plants.", "Tundra and desert are examples of this kind of region."], ["Name this large region with a typical climate and living things, like a desert or rainforest."], null], ["Carrying capacity", "ecology", ["On a population graph, this limit is where the S-shaped curve levels off.", "Deer on an island with no predators can overshoot this limit and then crash.", "This limit can change when the environment changes, like during a drought."], ["Food, water and space set this limit.", "Limiting factors set this limit.", "A population levels off when it reaches this limit."], ["Name this limit, the largest population an environment can support."], null], ["Photosynthesis", "plants", ["This process’s light-independent reactions are called the Calvin cycle.", "Jan Ingenhousz showed in 1779 that this process needs light.", "This process happens mainly in the leaves."], ["This process turns carbon dioxide and water into glucose and oxygen.", "This process happens in the chloroplasts.", "This process releases oxygen."], ["Name this process plants use to make food from sunlight."], null], ["Stomata", "plants", ["Guard cells open and close these openings.", "Plants close these openings on hot days to save water.", "The name of these openings means “mouths” in Greek."], ["Most of these openings are on the underside of leaves.", "Carbon dioxide enters through these openings.", "Water vapor escapes through these openings."], ["Name these tiny openings on leaves that let gases in and out."], null], ["Xylem", "plants", ["This tissue’s dead, hollow cells make up most of the wood in a tree trunk.", "Tree rings are made of this tissue, one ring each year.", "This tissue’s cells have walls stiffened with lignin."], ["This tissue carries water up from the roots.", "This tissue moves water in one direction: up.", "Celery’s stringy parts are full of this tissue."], ["Name this plant tissue that moves water through the plant."], null], ["Phloem", "plants", ["Aphids tap into this tissue to drink sweet sap.", "This tissue’s living tubes, called sieve tubes, have helper cells called companion cells beside them.", "Stripping a ring of bark around a tree cuts this tissue and kills the tree."], ["This tissue carries sugars from the leaves to the rest of the plant.", "This tissue lies just under the bark of a tree.", "This tissue can move food up or down."], ["Name this plant tissue that moves food through the plant."], null], ["Transpiration", "plants", ["This process pulls water up a tree like a straw.", "A large oak tree can give off about 40,000 gallons of water a year this way.", "This process helps cool a plant, like sweating."], ["This process goes faster on hot, dry, windy days.", "This process happens mostly through the stomata.", "This process is part of the water cycle."], ["Name this process, the loss of water vapor through a plant’s leaves."], null], ["Pollination", "plants", ["Wind does this process for grasses and pine trees.", "Some orchids look like female bees to attract male bees for this process.", "Bats do this process for agave, the plant used to make tequila."], ["Bees, butterflies and hummingbirds do this process for many flowers.", "This process must happen before seeds can form.", "During this process, pollen sticks to a part called the stigma."], ["Name this process, the transfer of pollen from a stamen to a pistil."], null], ["Phototropism", "plants", ["A hormone called auxin causes this response by making cells on the shady side grow longer.", "Charles Darwin and his son studied this response using grass seedlings.", "This response’s opposite response to gravity is called gravitropism."], ["A houseplant on a windowsill shows this response.", "This response is a kind of tropism.", "This response helps a plant get more sunlight."], ["Name this response, a plant growing toward light."], null], ["Charles Darwin", "evolution", ["This scientist sailed around the world on the HMS Beagle.", "This scientist waited about 20 years before publishing his big idea.", "This scientist lived at Down House in Kent, England."], ["This scientist studied finches with different beaks on the Galápagos Islands.", "This scientist’s book was published in 1859.", "This scientist developed the theory of natural selection."], ["Name this scientist who wrote On the Origin of Species."], null], ["Natural selection", "evolution", ["Peppered moths in England turned darker during the Industrial Revolution because of this process.", "Bacteria becoming resistant to antibiotics is an example of this process.", "Herbert Spencer summed this process up as “survival of the fittest.”"], ["Alfred Russel Wallace came up with this idea at the same time as Darwin.", "This process works on variation within a population.", "This process causes populations to change over many generations."], ["Name this process in which organisms better suited to their environment survive and reproduce more."], null], ["Carl Linnaeus", "evolution", ["This scientist was a Swedish botanist of the 1700s.", "This scientist named about 12,000 kinds of plants and animals.", "This scientist’s family name came from a large linden tree on their farm in Sweden."], ["This scientist sorted living things into kingdoms, classes, orders, genera and species.", "This scientist classified humans with the apes.", "This scientist is called the father of taxonomy."], ["Name this scientist who created the two-part naming system, like Homo sapiens."], null], ["Fungi", "evolution", ["These living things’ cell walls are made of chitin, and their threadlike bodies are called hyphae.", "These living things’ largest known organism is a honey fungus in Oregon that covers almost four square miles.", "These living things are more closely related to animals than to plants."], ["Penicillin comes from one of these living things.", "These living things get food by absorbing it from their surroundings.", "These living things reproduce with spores."], ["Name this kingdom of mushrooms, molds and yeasts."], null], ["Arthropods", "evolution", ["These animals make up more than three-quarters of all known animal species.", "Trilobites were ancient sea creatures in this group.", "These animals’ bodies have segments, often grouped into a head, thorax and abdomen."], ["These animals have jointed legs and an exoskeleton that they molt.", "Lobsters and centipedes are among these animals.", "These animals are invertebrates."], ["Name this group of invertebrates that includes insects, spiders and crabs."], null], ["Mammals", "evolution", ["The platypus and the echidna are the only ones of these animals that lay eggs.", "These animals have three tiny bones in each middle ear.", "Bats are the only ones of these animals that can truly fly."], ["These animals are warm-blooded and have hair or fur.", "Whales and dolphins belong to this group.", "These animals breathe air with lungs."], ["Name these vertebrates that feed their young milk."], null], ["Fossils", "evolution", ["Most of these remains form in sedimentary rock.", "Mary Anning found famous examples of these remains, from ichthyosaurs, on England’s coast in the 1800s.", "Footprints and dung can become trace kinds of these remains."], ["Amber, tar pits and ice can preserve these remains.", "These remains help show how life has changed over time.", "These remains are often found in layers of rock."], ["Name these preserved remains or traces of ancient living things."], null], ["Adaptation", "evolution", ["A cactus’s spines are an example of this kind of trait: they are leaves that save water.", "A polar bear’s black skin under white fur is this kind of trait, helping it soak up heat.", "Camouflage is an example of this kind of trait."], ["This kind of trait develops over many generations through natural selection.", "This kind of trait is passed down through genes.", "A duck’s webbed feet are an example of this kind of trait."], ["Name this kind of trait that helps an organism survive in its environment."], null]];
+  var GROUP = {"cells": "a", "systems": "b", "anatomy": "b", "genetics": "c", "evolution": "c", "ecology": "d", "plants": "d"};
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+  var deck = [];
+  function make(warmup){
+    if (!deck.length) deck = shuffle(W.slice());
+    var w = deck.pop(), name = w[0];
+    // wrong choices: the same kind of object first (gods with gods, heroes with heroes), then anything
+    var same = shuffle(W.filter(function(x){ return x !== w && x[1] === w[1]; }));
+    var near = shuffle(W.filter(function(x){ return x !== w && x[1] !== w[1] && GROUP[x[1]] === GROUP[w[1]]; }));
+    var rest = shuffle(W.filter(function(x){ return GROUP[x[1]] !== GROUP[w[1]]; }));
+    var opts = shuffle([name].concat(same.concat(near, rest).slice(0, 5).map(function(x){ return x[0]; })));
+    function tenPts(e){ return /^Name th/.test(e) ? "For 10 points, n" + e.slice(1) : "For 10 points: " + e; } // "Name this ..." giveaways read "For 10 points, name this ..."
+    var easy0 = pick(w[4]), segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], [tenPts(easy0)]), html = "";
+    var easyClue = easy0.replace(/^Name (this|these) /, ""); easyClue = easyClue.charAt(0).toUpperCase() + easyClue.slice(1);
+    // clue order: question 1 is a warm-up that starts with the giveaway (easy-medium-hard);
+    // after that, 5 in 9 go hard-medium-easy and 4 in 9 go medium-hard-easy ("For 10 points" marks the giveaway when it is last)
+    if (warmup) segs = segs.map(function(x){ return x.replace("For 10 points: ", "").replace(/^For 10 points, n/, "N"); }).reverse();
+    else if (Math.random() < 4 / 9){ var t0 = segs[0]; segs[0] = segs[1]; segs[1] = t0; }
+    // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
+    // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
+    var medLen = segs[1].split(/\s+/).length;
+    segs.forEach(function(seg, si){
+      seg.split(/\s+/).forEach(function(word, wi){
+        var bonus = medLen > 5 ? (si === 1 && wi === 5) : (si === 2 && wi === 0);
+        html += "<span class=\"w" + (si > 0 && wi === 0 ? " pause" : "") + (bonus ? " bonus" : "") + "\">" + (si > 0 && wi === 0 ? "<span class=\"slash\">/</span> " : "") + esc(word) + " </span>";
+      });
+    });
+    return { id: name, probH: esc(name), ansH: esc(name),
+      bigH: "<div class=\"ask\">What is it?</div><div class=\"clue\">" + html + "</div>",
+      optH: opts.map(esc), answer: opts.indexOf(name), steps: esc(easyClue) };
+  }
+  return { make: make };
+})();
+/*ENDGEN*/
+
+
+(function(){
+  var DUR_NAMES = {120:"2 minutes", 0:"Untimed"};
+  var LVL_NAMES = {all:"All works", novel:"Novels", play:"Plays", poem:"Poems", story:"Stories"};
+
+  var level = "all", clueOrder = "hard", dur = 0, state = "ready";
+  var cur = null, done = [], correct = 0, attempted = 0, locked = false, lockTimer = 0;
+  var misses = new Map(), endAt = 0, raf = 0, overAt = 0, lastId = "";
+  var roundLog = [];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var els = {
+    time:$("time"), right:$("right"), tried:$("tried"), fill:$("timefill"),
+    ready:$("readyView"), play:$("playView"), over:$("overView"),
+    history:$("history"), prob:$("prob"), choices:$("choices"),
+    fRight:$("fRight"), fTried:$("fTried"), best:$("bestLine"),
+    tlbl:$("tlbl"), lbReady:$("lbReady"), lbOver:$("lbOver"), classBoard:$("classBoard"),
+    missWrap:$("missWrap"), missList:$("missList"), clean:$("cleanLine")
+  };
+
+  // HTML rendering
+  function frac(r){
+    var sg = r.n < 0 ? "−" : "";
+    if (r.d === 1) return sg + Math.abs(r.n);
+    return sg + "<span class=\"fr\"><span>" + Math.abs(r.n) + "</span><span>" + r.d + "</span></span>";
+  }
+  function baseHTML(A){
+    if (A.d !== 1) return "<span class=\"pl\">(</span>" + frac(A) + "<span class=\"pl\">)</span>";
+    if (A.n < 0) return "(" + frac(A) + ")";
+    return String(A.n);
+  }
+  function probHTML(p){
+    return "<span class=\"math\">" + baseHTML(p.A) + "<span class=\"ex" + (p.A.d !== 1 ? " hi" : "") + "\">" + (p.negExp ? "−" : "") + p.m + "/" + p.n + "</span></span>";
+  }
+
+  function newProblem(){
+    var p;
+    do { p = MythGen.make(attempted === 0); } while (p.id === lastId);
+    lastId = p.id;
+    return p;
+  }
+
+  var QN = 10, startedAt = 0;
+  function lbKey(){ return "lifesci:points"; }
+  function lbLabel(){ return "10 questions, 15 or 10 points each"; }
+  var points = 0;
+  function score(){ return points; }
+  // Race scoring: the most right answers wins; ties go to the faster time.
+  function rawSecs(){ return Math.max(1, Math.round(((overAt || performance.now()) - startedAt) / 1000)); }
+  function timeScore(){ return rawSecs(); }
+  function fmtTime(sec){ sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+  function fmtScore(n){ return n < 0 ? "−" + (-n) : String(n); }
+  function tally(){ return correct + " right · " + (attempted - correct) + " wrong"; }
+  function lbEsc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function lbGet(){ try { var a = JSON.parse(localStorage.getItem(lbKey()) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function lbSet(a){ try { localStorage.setItem(lbKey(), JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function lbCmp(x, y){ return ((y.p || 0) - (x.p || 0)) || (x.s - y.s) || (x.t - y.t); }
+  function lbQualifies(s, a){
+    var l = lbGet();
+    return points > 0 && (l.length < 10 || lbCmp({s: s, p: points, t: Date.now()}, l[l.length - 1]) < 0);
+  }
+  function lbDate(t){ try { return new Date(t).toLocaleDateString(undefined, {month: "short", day: "numeric"}); } catch(e){ return ""; } }
+  // ----- Class leaderboard (top 5) on the start screen -----
+  var startReq = 0;
+  function startBoard(){
+    var box = document.getElementById("cbStart");
+    if (!box) return;
+    var setting = "pts-all:" + QN;
+    if (!SCORE_URL || /:0$/.test(setting)){ box.hidden = true; return; }
+    var my = ++startReq, race = /^time-/.test(setting), me = "";
+    try { me = (localStorage.getItem("trivia:name") || "").toLowerCase().replace(/\s+/g, " ").trim(); } catch(e){}
+    cbCall({action: "top", game: GAME_ID, setting: setting}).then(function(d){
+      if (my !== startReq) return;
+      if (!d || !d.ok){ box.hidden = true; return; }
+      box.hidden = false;
+      if (!d.top.length){ box.innerHTML = "<h3>Class top 5</h3><p class=\"lb-note\">No class scores yet. Be the first!</p>"; return; }
+      box.innerHTML = "<h3>Class top 5</h3><ol>" + d.top.slice(0, 5).map(function(r){
+        var sc = (r.score * 5) + " pts";
+        var mine = me && String(r.name).toLowerCase().replace(/\s+/g, " ").trim() === me;
+        return "<li" + (mine ? " class=\"me\"" : "") + "><span class=\"n\">" + lbEsc(r.name) + "</span><span class=\"s\">" + sc + "</span></li>";
+      }).join("") + "</ol>";
+    }).catch(function(){ box.hidden = true; });
+  }
+  function renderLB(box, hi){
+    if (box === els.lbReady) startBoard();
+    var l = lbGet();
+    var h = "<h3>Your best scores · " + lbEsc(lbLabel()) + "</h3>";
+    if (!l.length) h += "<p class=\"lb-note\">No scores yet. Play a round to set one.</p>";
+    else {
+      h += "<ol>" + l.map(function(r, i){
+        return "<li" + (i === hi ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbDate(r.t) + "</span><span class=\"lb-s\">" + (r.p || 0) + " pts <small>" + (r.c || 0) + "/" + QN + " in " + fmtTime(r.s) + "</small></span></li>";
+      }).join("") + "</ol>" + "<button type=\"button\" class=\"lb-clear\">Clear my scores</button>";
+    }
+    box.innerHTML = h;
+    var c = box.querySelector(".lb-clear");
+    if (c) c.addEventListener("click", function(){
+      if (c.getAttribute("data-armed")){ lbSet([]); renderLB(els.lbReady, -1); renderLB(els.lbOver, -1); }
+      else { c.setAttribute("data-armed", "1"); c.textContent = "Click again to clear"; }
+    });
+  }
+  // ----- Class leaderboard (shared online, via a Google Sheet) -----
+  // The web address comes from scores-config.js in the same folder. Without it, only personal bests are shown.
+  var GAME_ID = "life-science";
+  var SCORE_URL = (typeof window.TRIVIA_SCORE_URL === "string") ? window.TRIVIA_SCORE_URL.trim() : "";
+  function cbName(){ try { return localStorage.getItem("trivia:name") || ""; } catch(e){ return ""; } }
+  function cbSaveName(n){ try { localStorage.setItem("trivia:name", n); } catch(e){} }
+  function cbCall(params){
+    var q = Object.keys(params).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]); }).join("&");
+    return fetch(SCORE_URL + "?" + q).then(function(r){ return r.json(); });
+  }
+  // After posting: show who it was posted as, with a way to change the saved name for the next round
+  // After posting: "Posted as X · Change name". Changing the name renames the score that was just posted
+  // (for when a student plays on a computer that has someone else's name saved), and is used for later rounds too.
+  function nameChanger(msg, name, posted, onRenamed){
+    var wrap = document.createElement("div"); wrap.className = "cb-who";
+    wrap.innerHTML = "Posted as <b></b> · <button type=\"button\" class=\"cb-tbtn\">Change name</button>";
+    wrap.querySelector("b").textContent = name;
+    msg.parentNode.insertBefore(wrap, msg.nextSibling);
+    wrap.querySelector("button").addEventListener("click", function(){
+      wrap.innerHTML = "<div class=\"save-row\"><input type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\">Save</button></div><p class=\"cb-note\"></p>";
+      var inp = wrap.querySelector("input"), b = wrap.querySelector("button"), note = wrap.querySelector(".cb-note");
+      inp.value = name; inp.focus(); inp.select();
+      function remember(n){ try { if (n) localStorage.setItem("trivia:name", n); else localStorage.removeItem("trivia:name"); } catch(e){} }
+      function save(){
+        var n = inp.value.trim().slice(0, 15);
+        var canRename = n && n !== name && posted && posted.posted && posted.key;
+        if (!canRename){
+          remember(n);
+          wrap.innerHTML = n ? "Next round will post as <b></b>." : "Name cleared. You’ll be asked for a name next time.";
+          if (n) wrap.querySelector("b").textContent = n;
+          return;
+        }
+        b.disabled = true; inp.disabled = true; note.textContent = "Changing the name…";
+        cbCall({action: "rename", sheet: posted.sheet || "", id: posted.posted, key: posted.key, name: n})
+          .then(function(d){
+            if (!d || !d.ok){ b.disabled = false; inp.disabled = false; note.textContent = (d && d.error) || "That didn’t work. Try again."; return; }
+            remember(n);
+            wrap.remove();
+            msg.textContent = d.rank > 0 ? "Changed to " + n + ". You’re #" + d.rank + " in the class." : "Changed to " + n + ".";
+            nameChanger(msg, n, d, onRenamed);
+            if (onRenamed) onRenamed(d);
+          })
+          .catch(function(){ b.disabled = false; inp.disabled = false; note.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+      }
+      b.addEventListener("click", save);
+      inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); save(); } });
+    });
+  }
+  function classBoard(){
+    var box = els.classBoard;
+    if (!SCORE_URL){ box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var setting = "pts-all:" + QN, round = {score: points / 5, right: correct, wrong: attempted - correct}, posted = false; // the sheet stores points / 5 (2 or 3 per right answer)
+    box.innerHTML = "<h3>Class top 5 · " + lbEsc(lbLabel()) + "</h3>" +
+      (round.score > 0 ? "<div class=\"save-row\"><input id=\"cbName\" type=\"text\" maxlength=\"15\" autocomplete=\"off\" placeholder=\"First name + last initial\"><button type=\"button\" class=\"primary small\" id=\"cbPost\">Post score</button></div>" +
+        "<p class=\"cb-note\">Anyone with the game link can see names on this list.</p>" : "") +
+      "<div class=\"cb-msg\" id=\"cbMsg\"></div><div class=\"cb-list\"><p class=\"lb-note\">Loading the class list…</p></div>";
+    var list = box.querySelector(".cb-list"), msg = box.querySelector("#cbMsg");
+    // Teacher scores are hidden by default; a button below the list shows them.
+    var cbData = null, cbMine = null, cbAll = false;
+    function cbRender(){
+      show(cbData ? (cbAll && cbData.topAll ? cbData.topAll : cbData.top).slice(0, 5) : null, cbMine); // show the top 5
+      if (cbData && cbData.teachers > 0){
+        var p = document.createElement("p"); p.className = "cb-toggle";
+        p.innerHTML = "<button type=\"button\" class=\"cb-tbtn\">" + (cbAll ? "Hide teacher scores" : "Show teacher scores") + "</button>";
+        list.appendChild(p);
+        p.firstChild.addEventListener("click", function(){ cbAll = !cbAll; cbRender(); });
+      }
+    }
+    function show(top, myId){
+      if (!top){ list.innerHTML = "<p class=\"lb-note\">Couldn’t reach the class leaderboard right now.</p>"; return; }
+      if (!top.length){ list.innerHTML = "<p class=\"lb-note\">No class scores yet. Post yours to be first!</p>"; return; }
+      list.innerHTML = "<ol>" + top.map(function(r){
+        return "<li" + (myId && r.id === myId ? " class=\"me\"" : "") + "><span class=\"lb-n\">" + lbEsc(r.name) + "</span><span class=\"lb-s\">" + (r.score * 5) + " pts" + (r.right == null ? "" : " <small>" + r.right + "/" + QN + "</small>") + "</span></li>";
+      }).join("") + "</ol>";
+    }
+    cbCall({action: "top", game: GAME_ID, setting: setting})
+      .then(function(d){ if (posted) return; cbData = d && d.ok ? d : null; cbRender(); })
+      .catch(function(){ show(null); });
+    var input = box.querySelector("#cbName"), btn = box.querySelector("#cbPost");
+    if (!input) return;
+    input.value = cbName();
+    function post(){
+      if (posted) return;
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      btn.disabled = true; msg.className = "cb-msg"; msg.textContent = "Posting…";
+      cbCall({action: "add", game: GAME_ID, setting: setting, name: name, score: round.score, right: round.right, wrong: round.wrong})
+        .then(function(d){
+          if (d && d.ok){
+            posted = true; cbSaveName(name);
+            box.querySelector(".save-row").remove(); box.querySelector(".cb-note").remove();
+            msg.className = "cb-msg okm"; msg.textContent = d.rank > 0 ? "Posted! You’re #" + d.rank + " in the class." : "Posted!"; nameChanger(msg, name, d, function(r){ cbData = r; cbMine = r.id; cbRender(); });
+            cbData = d; cbMine = d.id; cbRender();
+          } else {
+            btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = (d && d.error) || "That didn’t work. Try again.";
+          }
+        })
+        .catch(function(){ btn.disabled = false; msg.className = "cb-msg err"; msg.textContent = "Couldn’t reach the class leaderboard. Try again."; });
+    }
+    btn.addEventListener("click", post);
+    input.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); post(); } });
+    if (input.value.trim()) post(); // auto-submit with the saved name
+  }
+  function afterRound(){
+    classBoard();
+    var title = document.getElementById("overTitle");
+    title.textContent = "Done!";
+    var miss = attempted - correct, ts = timeScore();
+    els.best.className = "";
+    els.best.textContent = points + " points (" + correct + " of " + QN + " right) in " + fmtTime(ts) + ".";
+    var entry = {s: ts, c: correct, p: points, a: attempted, t: Date.now()};
+    if (lbQualifies(ts, attempted)){
+      var l = lbGet(); l.push(entry); l.sort(lbCmp); l = l.slice(0, 10);
+      lbSet(l);
+      var rank = l.indexOf(entry);
+      els.best.textContent += rank === 0 ? " New personal best!" : " That’s #" + (rank + 1) + " on your list.";
+      els.best.className = "new";
+      renderLB(els.lbOver, rank);
+      return;
+    }
+    renderLB(els.lbOver, -1);
+  }
+
+  window.addEventListener("hashchange", function(){ if (state !== "playing") renderLB(els.lbReady, -1); });
+
+  function show(which){
+    els.ready.hidden = which !== "ready";
+    els.play.hidden = which !== "play";
+    els.over.hidden = which !== "over";
+    document.querySelectorAll(".seg-btns button").forEach(function(b){ b.disabled = which === "play"; });
+  }
+
+  function setTimeDisplay(ms){
+    if (!dur){
+      els.time.textContent = Math.min(attempted + 1, QN) + "/" + QN; els.tlbl.textContent = "question";
+      els.fill.style.transform = "scaleX(" + Math.min(1, attempted / QN) + ")"; els.fill.classList.remove("low");
+      return;
+    }
+    els.tlbl.textContent = "time left";
+    var s = Math.ceil(ms / 1000);
+    els.time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    els.fill.style.transform = "scaleX(" + Math.max(0, ms / (dur * 1000)) + ")";
+    els.fill.classList.toggle("low", ms <= 15000 && state === "playing");
+  }
+  function updateScore(){ els.right.textContent = fmtScore(score()); els.tried.textContent = attempted ? "points · " + tally() : "points"; if (!dur) setTimeDisplay(0); }
+
+  function reset(){
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer);
+    state = "ready"; cur = null; done = []; locked = false; overAt = 0;
+    correct = 0; attempted = 0; points = 0; misses = new Map(); roundLog = [];
+    updateScore(); setTimeDisplay(dur * 1000); show("ready"); renderLB(els.lbReady, -1);
+  }
+
+  function start(){
+    reset();
+    state = "playing";
+    cur = newProblem();
+    startedAt = performance.now(); endAt = startedAt + dur * 1000;
+    show("play"); render(false);
+    if (dur) raf = requestAnimationFrame(tick);
+  }
+
+  function tick(now){
+    var left = endAt - now;
+    if (left <= 0) { setTimeDisplay(0); finish(); return; }
+    setTimeDisplay(left);
+    raf = requestAnimationFrame(tick);
+  }
+
+  function render(fresh){
+    var h = "";
+    if (done.length){
+      var d = done[done.length - 1];
+      h = "<div class=\"row done" + (fresh ? " fresh" : "") + "\"><span class=\"math\">" + d.p.probH + ":</span> " +
+        (d.ok ? "<span class=\"ok\"><span class=\"math\">" + d.p.ansH + "</span> ✓</span>"
+              : "<span class=\"no\">✗</span> <span class=\"math\">" + d.p.ansH + "</span>") + "</div>";
+    } else {
+      h = "<div class=\"row done\" aria-hidden=\"true\"></div>";
+    }
+    els.history.innerHTML = h;
+    els.prob.innerHTML = cur.bigH;
+    startReveal();
+    els.choices.innerHTML = cur.optH.map(function(o, i){
+      return "<button type=\"button\" class=\"choice\" data-i=\"" + i + "\"><span class=\"tag\">" + "ABCDEF"[i] + "</span><span class=\"math\">" + o + "</span></button>";
+    }).join("");
+  }
+
+  var revealTimer = 0;
+  // Words appear 5 per second, with a 1 second pause before each new clue (at each "/")
+  function startReveal(){
+    clearTimeout(revealTimer);
+    var items = els.prob.querySelectorAll(".clue .w"), shown = 0;
+    function next(){
+      if (shown >= items.length) return;
+      items[shown].classList.add("on"); shown++;
+      if (shown < items.length) revealTimer = setTimeout(next, items[shown].classList.contains("pause") ? 1000 : 200);
+    }
+    next();
+  }
+  function revealAll(){
+    clearTimeout(revealTimer);
+    els.prob.querySelectorAll(".clue .w").forEach(function(w){ w.classList.add("on"); });
+  }
+  function choose(i){
+    if (state !== "playing" || locked || i < 0 || i > 5) return;
+    locked = true;
+    // 15 points if answered before power ends (see the "bonus" word), otherwise 10
+    var bw = els.prob.querySelector(".clue .w.bonus"), early = !!(bw && !bw.classList.contains("on"));
+    revealAll();
+    var ok = i === cur.answer, gain = ok ? (early ? 15 : 10) : 0;
+    points += gain;
+    roundLog.push({p: cur, ok: ok, pick: i});
+    attempted++;
+    if (ok){ correct++; plusOne("+" + gain); }
+    else {
+      var m = misses.get(cur.id) || {p: cur, n: 0};
+      m.n++; misses.set(cur.id, m);
+    }
+    updateScore();
+    var btns = els.choices.querySelectorAll(".choice");
+    btns[cur.answer].classList.add("right");
+    if (!ok) btns[i].classList.add("wrong");
+    var last = !dur && attempted >= QN;
+    if (last) overAt = performance.now(); // the race clock stops at the last answer
+    lockTimer = setTimeout(function(){
+      if (state !== "playing") return;
+      if (last){ finish(); return; }
+      done.push({p: cur, ok: ok});
+      if (done.length > 3) done.shift();
+      cur = newProblem();
+      locked = false;
+      render(true);
+    }, last ? 2000 : (ok ? 300 : 1200)); // pause 2 seconds on the last question so the result can be seen
+  }
+
+  function renderRecap(){
+    var box = document.getElementById("recap"); if (!box) return; // (no recap in trivia races)
+    box.innerHTML = "<h3>Your round</h3><ol class=\"recap-list\">" + roundLog.map(function(d){
+      return "<li>" + (d.ok ? "<span class=\"rc-ok\">✓ " + d.p.ansH + "</span>"
+        : "<span class=\"rc-bad\">✗ <s>" + d.p.optH[d.pick] + "</s></span> <span class=\"rc-fix\">" + d.p.ansH + "</span>") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function finish(){
+    state = "over"; overAt = overAt || performance.now();
+    renderRecap();
+    cancelAnimationFrame(raf); clearTimeout(lockTimer); clearInterval(revealTimer); locked = false;
+    els.fRight.textContent = points;
+    els.fTried.textContent = " points · " + tally();
+    afterRound();
+    var list = Array.from(misses.values()).slice(0, 12);
+    els.missList.innerHTML = list.map(function(m){
+      return "<li><div class=\"mq\">" + m.p.probH + ": <b>" + m.p.ansH + "</b></div><div class=\"mw\">" + m.p.steps + "</div></li>";
+    }).join("");
+    els.missWrap.hidden = true; // trivia races show only the leaderboards, no review list
+    els.clean.hidden = true;
+    show("over");
+  }
+
+  document.querySelectorAll(".seg-btns").forEach(function(group){
+    group.addEventListener("click", function(e){
+      var btn = e.target.closest("button"); if (!btn || btn.disabled) return;
+      var setting = group.getAttribute("data-setting");
+      var v = btn.getAttribute("data-v");
+      if (setting === "level") level = v; else if (setting === "order") clueOrder = v; else dur = parseInt(v, 10);
+      group.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      btn.blur();
+      reset();
+    });
+  });
+
+  $("startBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+  $("againBtn").addEventListener("click", function(e){ e.currentTarget.blur(); start(); });
+
+  els.choices.addEventListener("click", function(e){
+    var btn = e.target.closest(".choice"); if (!btn) return;
+    btn.blur();
+    choose(parseInt(btn.getAttribute("data-i"), 10));
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    if (state === "playing") {
+      var idx = "123456".indexOf(k);
+      if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
+      if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
+      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === " " || k === "Enter") { e.preventDefault(); }
+      return;
+    }
+    if (k === " " || k === "Enter") {
+      e.preventDefault();
+      if (state === "over" && performance.now() - overAt < 800) return;
+      start();
+    } else if (k === "x" || k === "X" || k === "Escape") {
+      e.preventDefault(); reset();
+    }
+  });
+
+  reset();
+})();
+</script>
+<script>if (/claude/.test(location.hostname) || location.protocol === "blob:") document.querySelectorAll("[data-home]").forEach(function(a){ a.hidden = true; });</script>
+</body>
+</html>
