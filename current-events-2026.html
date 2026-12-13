@@ -236,11 +236,10 @@ footer p{margin:.25rem 0}
   <details class="rules">
     <summary>How it works</summary>
     <ul>
-      <li>Like a quiz bowl tossup: three clues appear word by word, a hard clue and a medium clue in either order, then a final giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
-      <li>Each answer has three hard and three medium clues, so the same one can come with different clues next time.</li>
-      <li>37 answers: 5 on world events, 8 on politics and elections (including the November midterms), 7 on sports, 6 on entertainment, 7 on technology, AI and space, and 4 on the Nobel Prizes. The wrong choices usually come from the same topic. Election results are the AP’s calls.</li>
+      <li>Like a quiz bowl tossup: three clues appear word by word, a hard clue, then a medium clue, then a giveaway marked “For 10 points.” Pick from six choices whenever you know it.</li>
+      <li>Most answers have two hard and two medium clues, and each question picks one of each at random, so the same answer can come with different clues next time.</li>
+      <li>48 answers: 12 on politics and elections, 7 on world events, 7 on sports, 6 on entertainment, 8 on technology, AI and space, 4 on the Nobel Prizes, and 4 obituaries. The wrong choices usually come from the same topic. Election results are the AP’s calls.</li>
       <li>Each round is 10 questions. A right answer scores <strong>15 points</strong> if you buzz within the first five words of the medium clue (before the sixth word appears), and <strong>10 points</strong> after that. Wrong answers score 0. A perfect round is 150.</li>
-      <li><strong>Clue order:</strong> question 1 is a warm-up: its clues run backward, giveaway first and hardest last. After that, the clues go hardest first a little more than half the time; otherwise the medium clue comes first, then the hard one, then the giveaway. “For 10 points” marks the giveaway when it comes last, and the 15 points always last through the first five words of the second clue.</li>
     </ul>
   </details>
 
@@ -326,10 +325,7 @@ var MythGen = (function(){
     function tenPts(e){ return /^Name th/.test(e) ? "For 10 points, n" + e.slice(1) : "For 10 points: " + e; } // "Name this ..." giveaways read "For 10 points, name this ..."
     var easy0 = pick(w[4]), segs = [pick(w[2]), pick(w[3])].concat(w[5] ? [w[5]] : [], [tenPts(easy0)]), html = "";
     var easyClue = easy0.replace(/^Name (this|these) /, ""); easyClue = easyClue.charAt(0).toUpperCase() + easyClue.slice(1);
-    // clue order: question 1 is a warm-up that starts with the giveaway (easy-medium-hard);
-    // after that, 5 in 9 go hard-medium-easy and 4 in 9 go medium-hard-easy ("For 10 points" marks the giveaway when it is last)
-    if (warmup) segs = segs.map(function(x){ return x.replace("For 10 points: ", "").replace(/^For 10 points, n/, "N"); }).reverse();
-    else if (Math.random() < 4 / 9){ var t0 = segs[0]; segs[0] = segs[1]; segs[1] = t0; }
+    // always hard, then medium, then the giveaway (one hard and one medium clue picked at random)
     // power (15 points) lasts through the first 5 words of the medium clue; the word after that ends it
     // (if the medium clue is 5 words or shorter, power lasts through the whole clue)
     var medLen = segs[1].split(/\s+/).length;
