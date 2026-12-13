@@ -349,32 +349,45 @@ footer a{color:inherit}
     });
     return pr;
   }
-  // leaderboard requests go out a few at a time (36 at once can overload the Apps Script),
-  // each gives up after 20 seconds, and a failed one is tried once more
-  var queue = [], running = 0, MAXRUN = 6;
-  function pump(){
-    while (running < MAXRUN && queue.length){
-      var job = queue.shift(); running++;
-      job().then(function(){}, function(){}).then(function(){ running--; pump(); });
-    }
-  }
-  function once(game, setting){
-    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : 0;
-    return fetch(URL + "?action=top&game=" + encodeURIComponent(game) + "&setting=" + encodeURIComponent(setting), ctl ? {signal: ctl.signal} : undefined)
+  // ----- loading the leaderboards -----
+  // All of this page's leaderboards come back in one request (action=tops). If the script is an older
+  // version without that, each game is asked for separately, a few at a time, with one retry.
+  var LB_SHEET = "", lbWant = [], lbBatch = null, lbQueue = [], lbRunning = 0;
+  function lbFetch(q, ms){
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, ms) : 0;
+    return fetch(URL + "?" + q + (LB_SHEET ? "&sheet=" + LB_SHEET : ""), ctl ? {signal: ctl.signal} : undefined)
       .then(function(r){ clearTimeout(t); return r.json(); }, function(e){ clearTimeout(t); throw e; });
   }
-  function getTop(game, setting){
+  function lbPump(){
+    while (lbRunning < 6 && lbQueue.length){
+      var job = lbQueue.shift(); lbRunning++;
+      job().then(function(){}, function(){}).then(function(){ lbRunning--; lbPump(); });
+    }
+  }
+  function lbSingle(game, setting){
     return new Promise(function(resolve, reject){
       function attempt(n){
-        queue.push(function(){
-          return once(game, setting).then(resolve, function(e){
+        lbQueue.push(function(){
+          return lbFetch("action=top&game=" + encodeURIComponent(game) + "&setting=" + encodeURIComponent(setting), 20000).then(resolve, function(e){
             if (n < 1) attempt(n + 1);
             else { if (window.console) console.warn("Leaderboard for " + game + " didn't load:", e); reject(e); }
           });
         });
-        pump();
+        lbPump();
       }
       attempt(0);
+    });
+  }
+  function getTop(game, setting){
+    lbWant.push(game + "|" + setting);
+    // the first call schedules one request for every board asked for during this page load
+    if (!lbBatch) lbBatch = Promise.resolve().then(function(){
+      return lbFetch("action=tops&boards=" + encodeURIComponent(lbWant.join(",")), 25000)
+        .then(function(d){ return d && d.ok && d.boards ? d.boards : null; }, function(){ return null; });
+    });
+    return lbBatch.then(function(b){
+      var d = b && b[game + "|" + setting];
+      return d ? Object.assign({ok: true}, d) : lbSingle(game, setting);
     });
   }
   function showPoints(){
