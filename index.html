@@ -349,11 +349,33 @@ footer a{color:inherit}
     });
     return pr;
   }
-  // a leaderboard request that hangs gives up after 20 seconds
-  function getTop(game, setting){
+  // leaderboard requests go out a few at a time (36 at once can overload the Apps Script),
+  // each gives up after 20 seconds, and a failed one is tried once more
+  var queue = [], running = 0, MAXRUN = 6;
+  function pump(){
+    while (running < MAXRUN && queue.length){
+      var job = queue.shift(); running++;
+      job().then(function(){}, function(){}).then(function(){ running--; pump(); });
+    }
+  }
+  function once(game, setting){
     var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : 0;
     return fetch(URL + "?action=top&game=" + encodeURIComponent(game) + "&setting=" + encodeURIComponent(setting), ctl ? {signal: ctl.signal} : undefined)
       .then(function(r){ clearTimeout(t); return r.json(); }, function(e){ clearTimeout(t); throw e; });
+  }
+  function getTop(game, setting){
+    return new Promise(function(resolve, reject){
+      function attempt(n){
+        queue.push(function(){
+          return once(game, setting).then(resolve, function(e){
+            if (n < 1) attempt(n + 1);
+            else { if (window.console) console.warn("Leaderboard for " + game + " didn't load:", e); reject(e); }
+          });
+        });
+        pump();
+      }
+      attempt(0);
+    });
   }
   function showPoints(){
     var box = document.getElementById("tpBox"); if (!box) return;
