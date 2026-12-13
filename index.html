@@ -337,10 +337,23 @@ footer a{color:inherit}
       tally[key].pts += [8, 5, 3, 2, 1][i];
     });
   }
+  // the box no longer waits for every leaderboard: it appears after 3 seconds with what has arrived
+  // and updates as the rest come in, so one slow or stuck request can't keep it hidden
+  var tpStarted = Date.now(), tpTimer = setTimeout(function(){ showPoints(); }, 3000);
   function track(pr){
     pending++;
-    pr.then(function(){}, function(){}).then(function(){ if (--pending === 0) showPoints(); });
+    pr.then(function(){}, function(){}).then(function(){
+      pending--;
+      if (pending === 0){ clearTimeout(tpTimer); showPoints(); }
+      else if (Date.now() - tpStarted >= 3000) showPoints();
+    });
     return pr;
+  }
+  // a leaderboard request that hangs gives up after 20 seconds
+  function getTop(game, setting){
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 20000) : 0;
+    return fetch(URL + "?action=top&game=" + encodeURIComponent(game) + "&setting=" + encodeURIComponent(setting), ctl ? {signal: ctl.signal} : undefined)
+      .then(function(r){ clearTimeout(t); return r.json(); }, function(e){ clearTimeout(t); throw e; });
   }
   function showPoints(){
     var box = document.getElementById("tpBox"); if (!box) return;
@@ -368,7 +381,7 @@ footer a{color:inherit}
     box.hidden = false;
   }
   function tpNorm(n){ return String(n).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim(); }
-  window.tpRefresh = function(){ if (pending === 0) showPoints(); };
+  window.tpRefresh = function(){ showPoints(); };
   var LOCAL = {
     "great-people.html": ["points", "greatpeople:points"],
     "life-science.html": ["points", "lifesci:points"],
@@ -441,8 +454,7 @@ footer a{color:inherit}
       multi.forEach(function(m, mi){
         var p = document.createElement("p"); p.className = "champ"; tb.appendChild(p);
         var spec = (LOCAL_EXTRA[a.getAttribute("href")] || [])[mi];
-        track(fetch(URL + "?action=top&game=" + encodeURIComponent(m[1]) + "&setting=" + encodeURIComponent(m[2]))
-          .then(function(r){ return r.json(); }).then(function(d){
+        track(getTop(m[1], m[2]).then(function(d){
             addBoard(d);
             if (!d || !d.ok || !d.top.length){ p.textContent = "🏆 " + m[0] + ": no leader yet"; pbTail(p, spec); return; }
             var r = leaderOf(d.top, /^time-/.test(m[2]));
@@ -456,8 +468,7 @@ footer a{color:inherit}
     var textBox = a.querySelector("span:not(.icon):not(.arrow)"); if (!textBox) return;
     var p = document.createElement("p"); p.className = "champ"; textBox.appendChild(p);
     var spec = LOCAL[a.getAttribute("href")];
-    track(fetch(URL + "?action=top&game=" + encodeURIComponent(g[0]) + "&setting=" + encodeURIComponent(g[1]))
-      .then(function(r){ return r.json(); }).then(function(d){
+    track(getTop(g[0], g[1]).then(function(d){
         addBoard(d);
         if (!d || !d.ok || !d.top.length){ p.textContent = "🏆 No leader yet"; pbTail(p, spec); return; }
         var r = leaderOf(d.top, /^time-/.test(g[1])), n = parseInt(g[1].split(":")[1], 10), sc;
