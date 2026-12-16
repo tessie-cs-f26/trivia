@@ -64,6 +64,16 @@ pre.code,pre.code *,code,#answer{font-variant-ligatures:none;font-feature-settin
 .wager input{display:block;margin-top:6px;width:120px;font:700 18px Inter,sans-serif;text-align:center;border-radius:6px;border:0;padding:4px}
 .hint{color:var(--muted);font-size:14px}
 @media (max-width:700px){#grid{gap:4px;padding:0 6px 8px}.cat{font-size:11px;padding:4px}.team{min-width:120px}}
+#setup{position:fixed;inset:0;background:var(--board);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#setup.on{display:flex}
+#setup .box{background:rgba(0,0,0,.28);border-radius:14px;padding:24px 28px;width:min(460px,100%)}
+#setup h2{margin:0 0 4px;font-size:26px}
+#setup p{margin:0 0 14px;color:var(--muted)}
+#setup .row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+#setup .row span{width:24px;color:var(--muted);font-weight:700;text-align:right}
+#setup .row input{flex:1;font:700 18px Inter,sans-serif;padding:8px 10px;border-radius:8px;border:0}
+#setup .row button{background:rgba(255,255,255,.12);color:var(--ink);width:36px;height:36px;font-size:18px}
+#setup .acts{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -78,6 +88,21 @@ pre.code,pre.code *,code,#answer{font-variant-ligatures:none;font-feature-settin
 </header>
 <div id="grid"></div>
 <div id="teams"></div>
+
+<div id="setup" role="dialog" aria-modal="true" aria-labelledby="setupH">
+  <div class="box">
+    <h2 id="setupH">New game</h2>
+    <p>Name the teams. Every score starts at $0.</p>
+    <div id="setupRows"></div>
+    <div class="acts">
+      <button class="tbtn" type="button" id="setupAdd">+ Add a team</button>
+      <span>
+        <button class="tbtn" type="button" id="setupCancel">Cancel</button>
+        <button class="tbtn gold" type="button" id="setupGo">Start game</button>
+      </span>
+    </div>
+  </div>
+</div>
 
 <div id="modal" role="dialog" aria-modal="true">
   <div id="mhead"><span id="mcat"></span><span id="mval"></span></div>
@@ -202,9 +227,37 @@ document.getElementById("addTeam").onclick = function(){ if (S.teams.length < 8)
 document.getElementById("remTeam").onclick = function(){ if (S.teams.length > 1){ S.teams.pop(); save(); renderTeams(); } };
 document.getElementById("newGame").onclick = function(){
   if (!confirmNew()) return;
-  var names = S.teams.map(function(t){ return t.name; });
-  S = fresh(); S.teams = names.map(function(n){ return {name: n, score: 0}; }); save(); renderBoard(); renderTeams();
+  openSetup(S.teams.map(function(t){ return t.name; }), true);
 };
+// ----- new game setup: name the teams -----
+var setupEl = document.getElementById("setup"), rowsEl = document.getElementById("setupRows");
+function setupRow(name){
+  var d = document.createElement("div"); d.className = "row";
+  d.innerHTML = "<span></span><input type=\"text\" maxlength=\"24\" aria-label=\"Team name\"><button type=\"button\" title=\"Remove this team\">×</button>";
+  d.querySelector("input").value = name;
+  d.querySelector("button").onclick = function(){ if (rowsEl.children.length > 1){ d.remove(); numberRows(); } };
+  rowsEl.appendChild(d);
+}
+function numberRows(){ [].forEach.call(rowsEl.children, function(r, i){ r.firstChild.textContent = (i + 1) + "."; }); }
+function openSetup(names, canCancel){
+  rowsEl.innerHTML = "";
+  names.forEach(setupRow); numberRows();
+  document.getElementById("setupCancel").style.display = canCancel ? "" : "none";
+  setupEl.classList.add("on");
+  var first = rowsEl.querySelector("input"); first.focus(); first.select();
+}
+document.getElementById("setupAdd").onclick = function(){
+  if (rowsEl.children.length >= 8) return;
+  setupRow("Team " + (rowsEl.children.length + 1)); numberRows();
+  rowsEl.lastChild.querySelector("input").select();
+};
+document.getElementById("setupCancel").onclick = function(){ setupEl.classList.remove("on"); };
+document.getElementById("setupGo").onclick = function(){
+  var names = [].map.call(rowsEl.querySelectorAll("input"), function(inp, i){ return inp.value.trim() || ("Team " + (i + 1)); });
+  S = fresh(); S.teams = names.map(function(n){ return {name: n, score: 0}; }); save();
+  setupEl.classList.remove("on"); renderBoard(); renderTeams();
+};
+rowsEl.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); document.getElementById("setupGo").click(); } });
 // two clicks to start over, so a stray click doesn't wipe the scores
 var newArmed = 0;
 function confirmNew(){
@@ -300,7 +353,10 @@ document.getElementById("finalBtn").onclick = function(){
   };
 };
 
+var firstVisit = false;
+try { firstVisit = !localStorage.getItem(KEY); } catch(e){}
 load(); renderBoard(); renderTeams();
+if (firstVisit) openSetup(S.teams.map(function(t){ return t.name; }), false);
 </script>
 </body>
 </html>
