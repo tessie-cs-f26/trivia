@@ -155,11 +155,11 @@ var CATS = [
     {q: "What does the index method do?", code: "my_list.index(x)", a: "Returns the index of the first occurrence of x in the list"}
   ]},
   {name: "Loops and Functions", clues: [
-    {q: "What's the output?", code: "x = 1\nwhile x < 10:\n    x *= 2\nprint(x)", a: "16"},
-    {q: "How many times does this loop run?", code: "x = 1\nwhile x < 100:\n    x *= 3", a: "5"},
-    {q: "What's the output?", code: "def f(x):\n    return x + 1\n\ndef g(x):\n    return f(x * 2)\n\nprint(g(3))", a: "7"},
-    {q: "What's the output?", code: "def mystery(n):\n    x = 1\n    y = 0\n    while x <= n:\n        y += x\n        x += 1\n    return y\n\nprint(mystery(5))", a: "15"},
-    {q: "What's the output?", code: "x = 3\n\ndef f():\n    x = 4\n\ndef g(n):\n    if n <= 1:\n        return 1\n    return n * g(n - 1)\n\nf()\nprint(g(x))", a: "6"}
+    {q: "How many times is \"hi\" printed?", code: "count = 0\nwhile count < 3:\n    print(\"hi\")\n    count += 1", a: "3"},
+    {q: "What's the output?", code: "def greet(name):\n    return \"Hi \" + name\n\nmsg = greet(\"Ana\")\nprint(msg)", a: "Hi Ana"},
+    {q: "What's the output?", code: "x = 10\nwhile x < 5:\n    print(\"inside\")\n    x += 1\nprint(\"done\")", a: "done (the loop never runs)"},
+    {q: "What's the output?", code: "n = 0\nwhile True:\n    n += 1\n    if n == 3:\n        break\nprint(n)", a: "3"},
+    {q: "What's the output?", code: "x = 3\n\ndef f():\n    x = 4\n    print(x)\n\nf()\nprint(x)", a: "4, then 3"}
   ]},
   {name: "Data Under the Hood", clues: [
     {q: "How many bits are in a byte?", a: "8"},
