@@ -236,6 +236,7 @@ document.getElementById("addTeam").onclick = function(){ if (S.teams.length < 8)
 document.getElementById("remTeam").onclick = function(){ if (S.teams.length > 1){ S.teams.pop(); save(); renderTeams(); } };
 document.getElementById("newGame").onclick = function(){
   if (!confirmNew()) return;
+  startMusic(THEME);
   openSetup(S.teams.map(function(t){ return t.name; }), true);
 };
 // ----- new game setup: name the teams -----
@@ -291,6 +292,7 @@ function showClue(cat, value, clue){
   modal.classList.add("on");
 }
 function openClue(c, r){
+  stopMusic();
   cur = {id: c + "-" + r, value: VALUES[r], final: false};
   document.getElementById("wagerBox").innerHTML = "";
   showClue(CATS[c].name, "$" + VALUES[r], CATS[c].clues[r]);
@@ -335,24 +337,28 @@ document.addEventListener("keydown", function(e){
   if (e.key === "Escape") closeClue();
 });
 
-// ----- Think music for Final Jeopardy: a small YouTube player that plays the video twice -----
-var MUSIC_ID = "n_AfPRlNvOE", MUSIC_PLAYS = 2;
-var yt = null, ytReady = false, ytWant = false, ytPlays = 0, ytLoading = false;
+// ----- Music: a small YouTube player in the corner -----
+// The theme plays once when New game is clicked; the think music plays twice during Final Jeopardy.
+var THEME = {id: "_WbMdH51AqU", plays: 1}, THINK = {id: "n_AfPRlNvOE", plays: 2};
+var yt = null, ytReady = false, ytWant = null, ytCur = null, ytPlays = 0, ytLoading = false;
 var musicBox = document.getElementById("music");
 function loadMusic(){
   if (yt || ytLoading) return;
   ytLoading = true;
   window.onYouTubeIframeAPIReady = function(){
     yt = new YT.Player("ytPlayer", {
-      width: 240, height: 135, videoId: MUSIC_ID,
+      width: 240, height: 135,
       playerVars: {rel: 0, playsinline: 1, controls: 1},
       events: {
-        onReady: function(){ ytReady = true; if (ytWant) startMusic(); },
-        onError: function(){ musicBox.querySelector(".mb").insertAdjacentHTML("beforebegin", "<p style=\"margin:4px 0 0;font-size:12px;color:#ffd\">This video can’t play here.</p>"); },
+        onReady: function(){ ytReady = true; if (ytWant) startMusic(ytWant); },
+        onError: function(){
+          var m = musicBox.querySelector(".err");
+          if (!m) musicBox.querySelector(".mb").insertAdjacentHTML("beforebegin", "<p class=\"err\" style=\"margin:4px 0 0;font-size:12px;color:#ffd\">This video can’t play here.</p>");
+        },
         onStateChange: function(e){
-          if (e.data === YT.PlayerState.ENDED){
+          if (e.data === YT.PlayerState.ENDED && ytCur){
             ytPlays++;
-            if (ytPlays < MUSIC_PLAYS){ yt.seekTo(0, true); yt.playVideo(); } else stopMusic();
+            if (ytPlays < ytCur.plays){ yt.seekTo(0, true); yt.playVideo(); } else stopMusic();
           }
         }
       }
@@ -361,21 +367,23 @@ function loadMusic(){
   var tag = document.createElement("script"); tag.src = "https://www.youtube.com/iframe_api";
   document.head.appendChild(tag);
 }
-function startMusic(){
-  musicBox.classList.add("on"); ytWant = true;
+function startMusic(track){
+  musicBox.classList.add("on"); ytWant = track;
+  var err = musicBox.querySelector(".err"); if (err) err.remove();
   if (!ytReady) return; // starts as soon as the player is ready
-  ytPlays = 0; yt.seekTo(0, true); yt.playVideo();
+  ytWant = null; ytCur = track; ytPlays = 0;
+  yt.loadVideoById(track.id, 0);
 }
 function stopMusic(){
-  ytWant = false;
+  ytWant = null; ytCur = null;
   if (ytReady){ try { yt.stopVideo(); } catch(e){} }
   musicBox.classList.remove("on");
 }
+loadMusic(); // get the player ready early so the music starts right away
 document.getElementById("musicStop").onclick = stopMusic;
 
 // ----- Final Jeopardy: wagers first, then the clue -----
 document.getElementById("finalBtn").onclick = function(){
-  loadMusic(); // get the player ready while teams write their wagers
   cur = {id: "final", final: true, wagers: S.teams.map(function(){ return 0; })};
   document.getElementById("mcat").textContent = FINAL.cat;
   document.getElementById("mval").textContent = "";
@@ -400,7 +408,7 @@ document.getElementById("finalBtn").onclick = function(){
     document.getElementById("qcode").innerHTML = "<pre class=\"code long\">" + highlight(FINAL.code) + "</pre>";
     answerEl.innerHTML = "<span class=\"lbl\">ANSWER</span>" + esc(FINAL.a);
     rb.style.display = "";
-    startMusic();
+    startMusic(THINK);
   };
 };
 
