@@ -151,6 +151,7 @@ function fresh(){ return {used: {}, teams: [{name: "Team 1", score: 0}, {name: "
 function load(){ try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); } if (!S.awards) S.awards = {}; }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 
+function money(n){ return (n < 0 ? "−$" : "$") + Math.abs(n); }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
 // light Python highlighting: strings, comments, keywords, numbers, function calls
 function highlight(src){
@@ -181,7 +182,7 @@ function renderBoard(){
 function renderTeams(){
   teamsEl.innerHTML = S.teams.map(function(t, i){
     return "<div class=\"team\"><input value=\"" + esc(t.name) + "\" data-i=\"" + i + "\" aria-label=\"Team name\">" +
-      "<div class=\"sc" + (t.score < 0 ? " neg" : "") + "\">$" + t.score + "</div>" +
+      "<div class=\"sc" + (t.score < 0 ? " neg" : "") + "\">" + money(t.score) + "</div>" +
       "<div class=\"adj\"><button type=\"button\" data-i=\"" + i + "\" data-d=\"-100\">−100</button><button type=\"button\" data-i=\"" + i + "\" data-d=\"100\">+100</button></div></div>";
   }).join("");
 }
@@ -251,7 +252,7 @@ awardEl.addEventListener("click", function(e){
   if (next) S.teams[i].score += next * amt;
   S.awards[k] = next; save(); renderTeams();
   var sc = b.parentNode.querySelector(".asc");
-  sc.textContent = "$" + S.teams[i].score; sc.classList.toggle("neg", S.teams[i].score < 0);
+  sc.textContent = money(S.teams[i].score); sc.classList.toggle("neg", S.teams[i].score < 0);
   b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("picked", next !== 0 && +x.dataset.s === next); });
 });
 function closeClue(){
