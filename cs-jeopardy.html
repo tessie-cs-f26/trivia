@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS Jeopardy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#0b1b6e; --cell:#1230a8; --cell-hi:#1a3fd0; --gold:#ffcc33; --ink:#fff; --muted:#b8c4ff;
+  --used:#0a1450; --code-bg:#0d1117; --code-ink:#e6edf3; --kw:#ff7b72; --str:#a5d6ff; --num:#79c0ff; --fn:#d2a8ff; --com:#8b949e;
+  --good:#2ea043; --bad:#d1242f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--board);color:var(--ink);font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}
+header h1{margin:0;font-size:clamp(18px,2.4vw,28px);font-weight:800;letter-spacing:.02em}
+header .tools{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px}
+.tbtn{background:rgba(255,255,255,.12);color:var(--ink);padding:8px 12px;font-size:14px;font-weight:700}
+.tbtn:hover{background:rgba(255,255,255,.22)}
+.tbtn.gold{background:var(--gold);color:#1b1b1b}
+#grid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:6px;padding:0 16px 10px}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--cell);border-radius:6px;padding:8px;font-weight:800;font-size:clamp(13px,1.6vw,22px);text-transform:uppercase;line-height:1.15;min-height:64px}
+.clue{background:var(--cell);color:var(--gold);font-weight:800;font-size:clamp(20px,3.4vw,48px);border-radius:6px;text-shadow:2px 2px 0 #000;min-height:60px}
+.clue:hover{background:var(--cell-hi)}
+.clue.used{background:var(--used);color:transparent;text-shadow:none;cursor:default}
+#teams{display:flex;gap:10px;padding:10px 16px 16px;flex-wrap:wrap;justify-content:center}
+.team{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 14px;min-width:150px;text-align:center}
+.team input{background:transparent;border:0;border-bottom:1px dashed rgba(255,255,255,.35);color:var(--ink);font:700 16px Inter,sans-serif;text-align:center;width:100%;outline:none}
+.team .sc{font-size:clamp(22px,2.6vw,34px);font-weight:800;margin-top:4px}
+.team .sc.neg{color:#ff8a8a}
+.team .adj{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.team .adj button{background:rgba(255,255,255,.12);color:var(--ink);padding:2px 8px;font-size:12px}
+/* clue window */
+#modal{position:fixed;inset:0;background:var(--board);display:none;flex-direction:column;padding:24px clamp(16px,5vw,80px);z-index:10;overflow:auto}
+#modal.on{display:flex}
+#mhead{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-weight:700;font-size:clamp(14px,1.6vw,22px);text-transform:uppercase}
+#mbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px 0}
+#qtext{font-size:clamp(24px,3.6vw,52px);font-weight:800;text-align:center;line-height:1.25;max-width:1200px}
+pre.code.long{font-size:clamp(15px,1.9vw,26px);line-height:1.35}
+pre.code{background:var(--code-bg);color:var(--code-ink);font:400 clamp(18px,2.4vw,34px)/1.45 "JetBrains Mono",ui-monospace,monospace;padding:20px 28px;border-radius:12px;margin:0;max-width:100%;overflow:auto;text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.kw{color:var(--kw)}.str{color:var(--str)}.num{color:var(--num)}.fn{color:var(--fn)}.com{color:var(--com);font-style:italic}
+#answer{display:none;font-size:clamp(26px,3.6vw,52px);font-weight:800;color:var(--gold);text-align:center;max-width:1200px}
+#answer.on{display:block}
+#answer .lbl{display:block;font-size:.4em;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+#mfoot{display:flex;flex-direction:column;gap:12px;align-items:center}
+.bigbtn{background:var(--gold);color:#1b1b1b;font-weight:800;font-size:20px;padding:12px 28px}
+#award{display:none;flex-wrap:wrap;gap:10px;justify-content:center}
+#award.on{display:flex}
+.award-team{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 12px;text-align:center}
+.award-team b{display:block;margin-bottom:6px}
+.award-team button{padding:6px 12px;font-weight:800;color:#fff;margin:0 2px}
+.award-team .ok{background:var(--good)}.award-team .no{background:var(--bad)}
+.award-team button.picked{outline:3px solid var(--gold)}
+.wager{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wager label{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 12px;font-weight:700;text-align:center}
+.wager input{display:block;margin-top:6px;width:120px;font:700 18px Inter,sans-serif;text-align:center;border-radius:6px;border:0;padding:4px}
+.hint{color:var(--muted);font-size:14px}
+@media (max-width:700px){#grid{gap:4px;padding:0 6px 8px}.cat{font-size:11px;padding:4px}.team{min-width:120px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CS Jeopardy</h1>
+  <div class="tools">
+    <button class="tbtn" id="addTeam" type="button">+ Team</button>
+    <button class="tbtn" id="remTeam" type="button">− Team</button>
+    <button class="tbtn gold" id="finalBtn" type="button">Final Jeopardy</button>
+    <button class="tbtn" id="newGame" type="button">New game</button>
+  </div>
+</header>
+<div id="grid"></div>
+<div id="teams"></div>
+
+<div id="modal" role="dialog" aria-modal="true">
+  <div id="mhead"><span id="mcat"></span><span id="mval"></span></div>
+  <div id="mbody">
+    <div id="wagerBox"></div>
+    <div id="qtext"></div>
+    <div id="qcode"></div>
+    <div id="answer"></div>
+  </div>
+  <div id="mfoot">
+    <button class="bigbtn" id="revealBtn" type="button">Show answer (Space)</button>
+    <div id="award"></div>
+    <button class="tbtn" id="closeBtn" type="button">Back to board (Esc)</button>
+  </div>
+</div>
+
+<script>
+// ----- the game: 6 categories x 5 clues, then Final Jeopardy -----
+// q = clue text, code = optional Python shown in a code window, a = answer
+var VALUES = [100, 200, 300, 400, 500];
+var CATS = [
+  {name: "Python", clues: [
+    {q: "What keyword is used to define a function?", a: "def"},
+    {q: "What keyword tells Python to immediately exit a loop?", a: "break"},
+    {q: "What keyword allows you to use an external library?", a: "import"},
+    {q: "What data type is the variable x in this statement?", code: "x = 5 / 2", a: "float"},
+    {q: "What is the only non-alphanumeric character allowed in a variable name?", a: "Underscore ( _ )"}
+  ]},
+  {name: "Operators", clues: [
+    {q: "What is the result of this expression?", code: "8 + 3 * 5", a: "23"},
+    {q: "What is the result of this expression?", code: "10 % 3", a: "1"},
+    {q: "What operator checks if x is not equal to y?", a: "!="},
+    {q: "What are the three logical operators?", a: "and, or, not"},
+    {q: "Which operator is used for exponentiation?", a: "**"}
+  ]},
+  {name: "Lists", clues: [
+    {q: "What function tells you the length of a list?", a: "len"},
+    {q: "How do you add an element to the end of a list?", a: "append"},
+    {q: "What does this do?", code: "my_list.pop(1)", a: "Removes (and returns) the second element of the list"},
+    {q: "Explain the difference between a list and a tuple.", a: "Lists are mutable; tuples are not"},
+    {q: "What does the index method do?", code: "my_list.index(x)", a: "Returns the index of the first occurrence of x in the list"}
+  ]},
+  {name: "Loops and Functions", clues: [
+    {q: "What's the output?", code: "x = 1\nwhile x < 10:\n    x *= 2\nprint(x)", a: "16"},
+    {q: "How many times does this loop run?", code: "x = 1\nwhile x < 100:\n    x *= 3", a: "5"},
+    {q: "What's the output?", code: "def f(x):\n    return x + 1\n\ndef g(x):\n    return f(x * 2)\n\nprint(g(3))", a: "7"},
+    {q: "What's the output?", code: "def mystery(n):\n    x = 1\n    y = 0\n    while x <= n:\n        y += x\n        x += 1\n    return y\n\nprint(mystery(5))", a: "15"},
+    {q: "What's the output?", code: "x = 3\n\ndef f():\n    x = 4\n\ndef g(n):\n    if n <= 1:\n        return 1\n    return n * g(n - 1)\n\nf()\nprint(g(x))", a: "6"}
+  ]},
+  {name: "Data Under the Hood", clues: [
+    {q: "How many bits are in a byte?", a: "8"},
+    {q: "What is half a byte called?", a: "A nibble"},
+    {q: "What number is represented by this binary?", code: "1000011", a: "67"},
+    {q: "What is the binary representation of the number 21?", a: "10101"},
+    {q: "What type of compression turns this into A3B2C4?", code: "AAABBCCCC", a: "Run-length encoding"}
+  ]},
+  {name: "Debug This!", clues: [
+    {q: "What's the bug?", code: "def add(x, y)\n    return x + y\n\nprint(add(2, 2))", a: "Missing colon after def add(x, y)"},
+    {q: "What's the bug?", code: "print(\"Hello Secret Agent #\" + 5)", a: "Can't add a string and a number: use str(5)"},
+    {q: "What's the bug?", code: "if x = 10:\n    print(f\"X is {x}.\")\nelse:\n    print(\"X is not ten.\")", a: "Use == instead of = to compare"},
+    {q: "What's the bug?", code: "nums = [1, 2, 3]\nnums[3] = 4", a: "There is no nums[3] (index out of range): use nums.append(4)"},
+    {q: "What's the bug?", code: "def greet():\n    return \"Hello \" + \"Secret Agent #\" + \"5\"\n\nprint(greet)", a: "Forgot the parentheses: print(greet())"}
+  ]}
+];
+var FINAL = {cat: "Final Jeopardy", q: "What is the output of this program?",
+  code: "def f(x):\n    while x > 1:\n        if x % 2 == 0:\n            x /= 2\n        else:\n            x = x * 3 + 1\n\nprint(f(3))",
+  a: "None (f never returns a value)"};
+
+// ----- state (kept in this browser so a refresh doesn't lose the game) -----
+var KEY = "csjeopardy:state";
+var S;
+function fresh(){ return {used: {}, teams: [{name: "Team 1", score: 0}, {name: "Team 2", score: 0}, {name: "Team 3", score: 0}], awards: {}}; }
+function load(){ try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); } if (!S.awards) S.awards = {}; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+// light Python highlighting: strings, comments, keywords, numbers, function calls
+function highlight(src){
+  var KW = /^(def|return|while|for|in|if|elif|else|import|from|as|and|or|not|True|False|None|break|continue|pass|class|print|len|str|int|float|range)$/;
+  var out = "", re = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|#.*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|[\s\S])/g, m;
+  while ((m = re.exec(src))){
+    var t = m[0];
+    if (t[0] === "\"" || t[0] === "'") out += "<span class=\"str\">" + esc(t) + "</span>";
+    else if (t[0] === "#") out += "<span class=\"com\">" + esc(t) + "</span>";
+    else if (/^\d/.test(t)) out += "<span class=\"num\">" + t + "</span>";
+    else if (KW.test(t)) out += "<span class=\"kw\">" + t + "</span>";
+    else if (/^[A-Za-z_]\w*$/.test(t) && src[re.lastIndex] === "(") out += "<span class=\"fn\">" + t + "</span>";
+    else out += esc(t);
+  }
+  return out;
+}
+
+// ----- board and teams -----
+var grid = document.getElementById("grid"), teamsEl = document.getElementById("teams");
+function renderBoard(){
+  var h = CATS.map(function(c){ return "<div class=\"cat\">" + esc(c.name) + "</div>"; }).join("");
+  for (var r = 0; r < 5; r++) for (var c = 0; c < 6; c++){
+    var id = c + "-" + r, used = S.used[id];
+    h += "<button type=\"button\" class=\"clue" + (used ? " used" : "") + "\" data-id=\"" + id + "\">" + (used ? "" : "$" + VALUES[r]) + "</button>";
+  }
+  grid.innerHTML = h;
+}
+function renderTeams(){
+  teamsEl.innerHTML = S.teams.map(function(t, i){
+    return "<div class=\"team\"><input value=\"" + esc(t.name) + "\" data-i=\"" + i + "\" aria-label=\"Team name\">" +
+      "<div class=\"sc" + (t.score < 0 ? " neg" : "") + "\">$" + t.score + "</div>" +
+      "<div class=\"adj\"><button type=\"button\" data-i=\"" + i + "\" data-d=\"-100\">−100</button><button type=\"button\" data-i=\"" + i + "\" data-d=\"100\">+100</button></div></div>";
+  }).join("");
+}
+grid.addEventListener("click", function(e){
+  var b = e.target.closest(".clue"); if (!b || b.classList.contains("used")) return;
+  var p = b.dataset.id.split("-");
+  openClue(+p[0], +p[1]);
+});
+teamsEl.addEventListener("input", function(e){ if (e.target.dataset.i != null){ S.teams[e.target.dataset.i].name = e.target.value; save(); } });
+teamsEl.addEventListener("click", function(e){
+  var d = e.target.dataset.d; if (!d) return;
+  S.teams[e.target.dataset.i].score += +d; save(); renderTeams();
+});
+document.getElementById("addTeam").onclick = function(){ if (S.teams.length < 8){ S.teams.push({name: "Team " + (S.teams.length + 1), score: 0}); save(); renderTeams(); } };
+document.getElementById("remTeam").onclick = function(){ if (S.teams.length > 1){ S.teams.pop(); save(); renderTeams(); } };
+document.getElementById("newGame").onclick = function(){
+  if (!confirmNew()) return;
+  var names = S.teams.map(function(t){ return t.name; });
+  S = fresh(); S.teams = names.map(function(n){ return {name: n, score: 0}; }); save(); renderBoard(); renderTeams();
+};
+// two clicks to start over, so a stray click doesn't wipe the scores
+var newArmed = 0;
+function confirmNew(){
+  var b = document.getElementById("newGame");
+  if (Date.now() - newArmed < 3000){ newArmed = 0; b.textContent = "New game"; return true; }
+  newArmed = Date.now(); b.textContent = "Click again to clear scores";
+  setTimeout(function(){ b.textContent = "New game"; }, 3000);
+  return false;
+}
+
+// ----- clue window -----
+var modal = document.getElementById("modal"), answerEl = document.getElementById("answer"), awardEl = document.getElementById("award");
+var cur = null; // {id, value, final}
+function showClue(cat, value, clue){
+  document.getElementById("mcat").textContent = cat;
+  document.getElementById("mval").textContent = value;
+  document.getElementById("qtext").textContent = clue.q;
+  document.getElementById("qcode").innerHTML = clue.code ? "<pre class=\"code" + (clue.code.split("\n").length > 7 ? " long" : "") + "\">" + highlight(clue.code) + "</pre>" : "";
+  answerEl.innerHTML = "<span class=\"lbl\">ANSWER</span>" + esc(clue.a);
+  answerEl.classList.remove("on"); awardEl.classList.remove("on"); awardEl.innerHTML = "";
+  document.getElementById("revealBtn").style.display = "";
+  modal.classList.add("on");
+}
+function openClue(c, r){
+  cur = {id: c + "-" + r, value: VALUES[r], final: false};
+  document.getElementById("wagerBox").innerHTML = "";
+  showClue(CATS[c].name, "$" + VALUES[r], CATS[c].clues[r]);
+}
+function reveal(){
+  if (!modal.classList.contains("on") || answerEl.classList.contains("on")) return;
+  answerEl.classList.add("on");
+  document.getElementById("revealBtn").style.display = "none";
+  // award buttons: right adds the value, wrong subtracts it (Final: each team's wager)
+  awardEl.innerHTML = S.teams.map(function(t, i){
+    return "<div class=\"award-team\"><b>" + esc(t.name) + "</b><button type=\"button\" class=\"ok\" data-i=\"" + i + "\" data-s=\"1\">✓</button><button type=\"button\" class=\"no\" data-i=\"" + i + "\" data-s=\"-1\">✗</button></div>";
+  }).join("");
+  awardEl.classList.add("on");
+}
+// each team can be marked once per clue; clicking the same mark again undoes it
+awardEl.addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  var i = +b.dataset.i, s = +b.dataset.s, k = cur.id + ":" + i;
+  var amt = cur.final ? (cur.wagers[i] || 0) : cur.value;
+  var prev = S.awards[k] || 0;
+  if (prev) S.teams[i].score -= prev * amt;
+  var next = prev === s ? 0 : s;
+  if (next) S.teams[i].score += next * amt;
+  S.awards[k] = next; save(); renderTeams();
+  b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("picked", next !== 0 && +x.dataset.s === next); });
+});
+function closeClue(){
+  if (!modal.classList.contains("on")) return;
+  if (cur && !cur.final){ S.used[cur.id] = true; save(); renderBoard(); }
+  modal.classList.remove("on"); cur = null;
+}
+document.getElementById("revealBtn").onclick = reveal;
+document.getElementById("closeBtn").onclick = closeClue;
+document.addEventListener("keydown", function(e){
+  if (!modal.classList.contains("on")) return;
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === " "){ e.preventDefault(); reveal(); }
+  if (e.key === "Escape") closeClue();
+});
+
+// ----- Final Jeopardy: wagers first, then the clue -----
+document.getElementById("finalBtn").onclick = function(){
+  cur = {id: "final", final: true, wagers: S.teams.map(function(){ return 0; })};
+  document.getElementById("mcat").textContent = FINAL.cat;
+  document.getElementById("mval").textContent = "";
+  document.getElementById("qtext").textContent = "Category: Loops and Functions. Each team, write down your wager.";
+  document.getElementById("qcode").innerHTML = "";
+  answerEl.classList.remove("on"); awardEl.classList.remove("on"); awardEl.innerHTML = "";
+  var rb = document.getElementById("revealBtn"); rb.style.display = "none";
+  var wb = document.getElementById("wagerBox");
+  wb.innerHTML = "<div class=\"wager\">" + S.teams.map(function(t, i){
+    var max = Math.max(t.score, 0);
+    return "<label>" + esc(t.name) + " (up to $" + max + ")<input type=\"number\" min=\"0\" max=\"" + max + "\" step=\"100\" value=\"0\" data-i=\"" + i + "\"></label>";
+  }).join("") + "</div><p class=\"hint\" style=\"text-align:center\">Enter wagers, then show the clue.</p>" +
+    "<div style=\"text-align:center\"><button class=\"bigbtn\" type=\"button\" id=\"showFinal\">Show the clue</button></div>";
+  modal.classList.add("on");
+  document.getElementById("showFinal").onclick = function(){
+    wb.querySelectorAll("input").forEach(function(inp){
+      var i = +inp.dataset.i, max = Math.max(S.teams[i].score, 0);
+      cur.wagers[i] = Math.min(Math.max(parseInt(inp.value, 10) || 0, 0), max);
+    });
+    wb.innerHTML = "<p class=\"hint\" style=\"text-align:center;font-size:16px\">Wagers: " + S.teams.map(function(t, i){ return esc(t.name) + " $" + cur.wagers[i]; }).join(" · ") + "</p>";
+    document.getElementById("qtext").textContent = FINAL.q;
+    document.getElementById("qcode").innerHTML = "<pre class=\"code long\">" + highlight(FINAL.code) + "</pre>";
+    answerEl.innerHTML = "<span class=\"lbl\">ANSWER</span>" + esc(FINAL.a);
+    rb.style.display = "";
+  };
+};
+
+load(); renderBoard(); renderTeams();
+</script>
+</body>
+</html>
