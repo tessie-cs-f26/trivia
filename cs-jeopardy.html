@@ -51,7 +51,9 @@ pre.code{background:var(--code-bg);color:var(--code-ink);font:400 clamp(18px,2.4
 #award{display:none;flex-wrap:wrap;gap:10px;justify-content:center}
 #award.on{display:flex}
 .award-team{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 12px;text-align:center}
-.award-team b{display:block;margin-bottom:6px}
+.award-team b{display:block}
+.award-team .asc{font-size:22px;font-weight:800;margin:2px 0 6px}
+.award-team .asc.neg{color:#ff8a8a}
 .award-team button{padding:6px 12px;font-weight:800;color:#fff;margin:0 2px}
 .award-team .ok{background:var(--good)}.award-team .no{background:var(--bad)}
 .award-team button.picked{outline:3px solid var(--gold)}
@@ -234,7 +236,7 @@ function reveal(){
   document.getElementById("revealBtn").style.display = "none";
   // award buttons: right adds the value, wrong subtracts it (Final: each team's wager)
   awardEl.innerHTML = S.teams.map(function(t, i){
-    return "<div class=\"award-team\"><b>" + esc(t.name) + "</b><button type=\"button\" class=\"ok\" data-i=\"" + i + "\" data-s=\"1\">✓</button><button type=\"button\" class=\"no\" data-i=\"" + i + "\" data-s=\"-1\">✗</button></div>";
+    return "<div class=\"award-team\"><b>" + esc(t.name) + "</b><div class=\"asc" + (t.score < 0 ? " neg" : "") + "\">$" + t.score + "</div><button type=\"button\" class=\"ok\" data-i=\"" + i + "\" data-s=\"1\">✓</button><button type=\"button\" class=\"no\" data-i=\"" + i + "\" data-s=\"-1\">✗</button></div>";
   }).join("");
   awardEl.classList.add("on");
 }
@@ -248,6 +250,8 @@ awardEl.addEventListener("click", function(e){
   var next = prev === s ? 0 : s;
   if (next) S.teams[i].score += next * amt;
   S.awards[k] = next; save(); renderTeams();
+  var sc = b.parentNode.querySelector(".asc");
+  sc.textContent = "$" + S.teams[i].score; sc.classList.toggle("neg", S.teams[i].score < 0);
   b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("picked", next !== 0 && +x.dataset.s === next); });
 });
 function closeClue(){
