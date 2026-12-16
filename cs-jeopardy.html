@@ -177,8 +177,8 @@ var CATS = [
   ]}
 ];
 var FINAL = {cat: "Final Jeopardy", q: "What is the output of this program?",
-  code: "def f(x):\n    while x > 1:\n        if x % 2 == 0:\n            x /= 2\n        else:\n            x = x * 3 + 1\n\nprint(f(3))",
-  a: "None (f never returns a value)"};
+  code: "def launch(n):\n    while n > 0:\n        n -= 1\n    message = \"Liftoff!\"\n\nprint(launch(3))",
+  a: "None (launch never returns anything, so print shows None)"};
 
 // ----- state (kept in this browser so a refresh doesn't lose the game) -----
 var KEY = "csjeopardy:state";
