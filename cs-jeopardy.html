@@ -159,12 +159,12 @@ var CATS = [
     {q: "What's the output?", code: "def greet(name):\n    print(\"Hi \" + name)\n    return \"Bye\"\n\nmsg = greet(\"Ana\")\nprint(msg)", a: "Hi Ana, then Bye"},
     {q: "What's the output?", code: "x = 10\nwhile x > 10:\n    x -= 1\nprint(x)", a: "10 (the loop never runs)"},
     {q: "What's the output?", code: "n = 0\nwhile True:\n    n += 1\n    if n == 4:\n        break\n    print(n)", a: "1, 2, 3 (4 is never printed)"},
-    {q: "What's the output?", code: "x = 5\n\ndef f(x):\n    x = x + 1\n    return x\n\ny = f(x)\nprint(x, y)", a: "5 6"}
+    {q: "What's the output?", code: "x = 6\n\ndef f(x):\n    x = x + 1\n    return x\n\ny = f(x)\nprint(x, y)", a: "6 7"}
   ]},
   {name: "Data Under the Hood", clues: [
     {q: "How many bits are in a byte?", a: "8"},
     {q: "What is half a byte called?", a: "A nibble"},
-    {q: "What number is represented by this binary?", code: "1000011", a: "67"},
+    {q: "What number is represented by this binary?", code: "101010", a: "42"},
     {q: "What is the binary representation of the number 21?", a: "10101"},
     {q: "What type of compression turns this into A3B2C4?", code: "AAABBCCCC", a: "Run-length encoding"}
   ]},
