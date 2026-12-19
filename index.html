@@ -276,7 +276,7 @@ footer a{color:inherit}
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
   </ul>
-  <h2 class="section" style="margin-top:2rem">Arts</h2>
+  <h2 class="section" style="margin-top:2rem">Fine Arts</h2>
   <ul class="games">
     <li><a class="game" href="art.html">
       <span class="icon" aria-hidden="true">🎨</span>
@@ -293,20 +293,22 @@ footer a{color:inherit}
       <span><h2>Instrument Families</h2><p>Sort the instruments of the orchestra into woodwind, brass, string or percussion as fast as you can.</p></span>
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
-    <li><a class="game" href="pop-music.html">
-      <span class="icon" aria-hidden="true">🎤</span>
-      <span><h2>Pop Music</h2><p>Today’s Grammy winners and chart-toppers plus the classics, with tossup clues.</p></span>
-      <span class="arrow" aria-hidden="true">→</span>
-    </a></li>
   </ul>
-  <h2 class="section" style="margin-top:2rem">Sports</h2>
+  <h2 class="section" style="margin-top:2rem">Sports &amp; Pop Culture</h2>
   <ul class="games">
     <li><a class="game" href="sports.html">
       <span class="icon" aria-hidden="true">🏆</span>
       <span><h2>Sports Trivia</h2><p>Recent champions of the NFL, NBA, MLB, NHL and WNBA, plus 2026’s World Cup, majors and Winter Olympics.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
     <li><a class="game" href="name-the-team.html">
       <span class="icon" aria-hidden="true">🏟</span>
       <span><h2>Name the Team</h2><p>Players appear one at a time, from lesser-known to most famous. Name their NFL, NBA or MLB team as fast as you can.</p></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a></li>
+    <li><a class="game" href="pop-music.html">
+      <span class="icon" aria-hidden="true">🎤</span>
+      <span><h2>Pop Music</h2><p>Today’s Grammy winners and chart-toppers plus the classics, with tossup clues.</p></span>
       <span class="arrow" aria-hidden="true">→</span>
     </a></li>
   </ul>
@@ -559,7 +561,7 @@ footer a{color:inherit}
     return {name: h.textContent.trim(), els: els};
   });
   var ICONS = {"Pre-algebra": "🧮", "Algebra": "📈", "Level 7 Math": "🔢", "Quiz bowl": "🔔", "Probability and strategy": "🎲",
-    "General knowledge": "💡", "Science": "🔬", "History": "🏛️", "Literature": "📚", "Mythology & Religion": "⚡", "Geography": "🌍", "Arts": "🎨", "Sports": "🏅",
+    "General knowledge": "💡", "Science": "🔬", "History": "🏛️", "Literature": "📚", "Mythology & Religion": "⚡", "Geography": "🌍", "Fine Arts": "🎨", "Sports & Pop Culture": "🏅",
     "Bidding": "🗣️", "Declarer play": "🃏", "Defense": "🛡️", "All": "⭐"};
   var bar = document.createElement("nav");
   bar.className = "cats"; bar.setAttribute("aria-label", "Game categories");
