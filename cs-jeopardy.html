@@ -183,8 +183,20 @@ var FINAL = {cat: "Final Jeopardy", q: "What is the output of this program?",
 // ----- state (kept in this browser so a refresh doesn't lose the game) -----
 var KEY = "csjeopardy:state";
 var S;
-function fresh(){ return {used: {}, teams: [{name: "Team 1", score: 0}, {name: "Team 2", score: 0}, {name: "Team 3", score: 0}], awards: {}}; }
-function load(){ try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); } if (!S.awards) S.awards = {}; }
+function fresh(){ return {used: {}, teams: [{name: "Team 1", score: 0}, {name: "Team 2", score: 0}, {name: "Team 3", score: 0}], awards: {}, v: 2, final: {wagers: []}}; }
+// awards[clue:team] holds the signed dollar amount that mark added (+value right, −value wrong), so undoing a mark always takes back exactly what it gave
+function load(){
+  try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+  if (!S.awards) S.awards = {};
+  if (S.v !== 2){ // older saves kept only +1/−1
+    Object.keys(S.awards).forEach(function(k){
+      var v = S.awards[k], m = /^(\d+)-(\d+):/.exec(k);
+      if (m && (v === 1 || v === -1)) S.awards[k] = v * VALUES[+m[2]]; else if (!m) delete S.awards[k];
+    });
+    S.v = 2;
+  }
+  if (!S.final) S.final = {wagers: []};
+}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 
 function money(n){ return (n < 0 ? "−$" : "$") + Math.abs(n); }
@@ -304,7 +316,8 @@ function reveal(){
   stopMusic();
   // award buttons: right adds the value, wrong subtracts it (Final: each team's wager)
   awardEl.innerHTML = S.teams.map(function(t, i){
-    return "<div class=\"award-team\"><b>" + esc(t.name) + "</b><div class=\"asc" + (t.score < 0 ? " neg" : "") + "\">$" + t.score + "</div><button type=\"button\" class=\"ok\" data-i=\"" + i + "\" data-s=\"1\">✓</button><button type=\"button\" class=\"no\" data-i=\"" + i + "\" data-s=\"-1\">✗</button></div>";
+    var k = cur.id + ":" + i, a = S.awards[k] || 0, sg = a > 0 ? 1 : a < 0 ? -1 : (S.awards[k + "#z"] || 0);
+    return "<div class=\"award-team\"><b>" + esc(t.name) + "</b><div class=\"asc" + (t.score < 0 ? " neg" : "") + "\">" + money(t.score) + "</div><button type=\"button\" class=\"ok" + (sg === 1 ? " picked" : "") + "\" data-i=\"" + i + "\" data-s=\"1\">✓</button><button type=\"button\" class=\"no" + (sg === -1 ? " picked" : "") + "\" data-i=\"" + i + "\" data-s=\"-1\">✗</button></div>";
   }).join("");
   awardEl.classList.add("on");
 }
@@ -312,12 +325,13 @@ function reveal(){
 awardEl.addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return;
   var i = +b.dataset.i, s = +b.dataset.s, k = cur.id + ":" + i;
-  var amt = cur.final ? (cur.wagers[i] || 0) : cur.value;
-  var prev = S.awards[k] || 0;
-  if (prev) S.teams[i].score -= prev * amt;
-  var next = prev === s ? 0 : s;
-  if (next) S.teams[i].score += next * amt;
-  S.awards[k] = next; save(); renderTeams();
+  var amt = cur.final ? (S.final.wagers[i] || 0) : cur.value;
+  var prev = S.awards[k] || 0, prevSign = prev > 0 ? 1 : prev < 0 ? -1 : (S.awards[k + "#z"] || 0);
+  S.teams[i].score -= prev;
+  var next = prevSign === s ? 0 : s;
+  S.awards[k] = next * amt; S.teams[i].score += next * amt;
+  if (next && !amt) S.awards[k + "#z"] = next; else delete S.awards[k + "#z"]; // a $0 wager still shows its mark
+  save(); renderTeams();
   var sc = b.parentNode.querySelector(".asc");
   sc.textContent = money(S.teams[i].score); sc.classList.toggle("neg", S.teams[i].score < 0);
   b.parentNode.querySelectorAll("button").forEach(function(x){ x.classList.toggle("picked", next !== 0 && +x.dataset.s === next); });
@@ -384,7 +398,9 @@ document.getElementById("musicStop").onclick = stopMusic;
 
 // ----- Final Jeopardy: wagers first, then the clue -----
 document.getElementById("finalBtn").onclick = function(){
-  cur = {id: "final", final: true, wagers: S.teams.map(function(){ return 0; })};
+  stopMusic();
+  cur = {id: "final", final: true};
+  function before(i){ return S.teams[i].score - (S.awards["final:" + i] || 0); } // score going into Final Jeopardy
   document.getElementById("mcat").textContent = FINAL.cat;
   document.getElementById("mval").textContent = "";
   document.getElementById("qtext").textContent = "Category: Loops and Functions. Each team, write down your wager.";
@@ -393,17 +409,27 @@ document.getElementById("finalBtn").onclick = function(){
   var rb = document.getElementById("revealBtn"); rb.style.display = "none";
   var wb = document.getElementById("wagerBox");
   wb.innerHTML = "<div class=\"wager\">" + S.teams.map(function(t, i){
-    var max = Math.max(t.score, 0);
-    return "<label>" + esc(t.name) + " (up to $" + max + ")<input type=\"number\" min=\"0\" max=\"" + max + "\" step=\"100\" value=\"0\" data-i=\"" + i + "\"></label>";
-  }).join("") + "</div><p class=\"hint\" style=\"text-align:center\">Enter wagers, then show the clue.</p>" +
+    var max = Math.max(before(i), 0);
+    return "<label>" + esc(t.name) + " (" + money(before(i)) + ", bet up to $" + max + ")<input type=\"number\" inputmode=\"numeric\" min=\"0\" max=\"" + max + "\" value=\"" + (S.final.wagers[i] || 0) + "\" data-i=\"" + i + "\"" + (max ? "" : " disabled") + "></label>";
+  }).join("") + "</div><p class=\"hint\" style=\"text-align:center\">Enter wagers, then show the clue. A team with $0 or less bets $0.</p><p class=\"hint\" id=\"wagerErr\" style=\"text-align:center;color:#ffb4ae\"></p>" +
     "<div style=\"text-align:center\"><button class=\"bigbtn\" type=\"button\" id=\"showFinal\">Show the clue</button></div>";
   modal.classList.add("on");
   document.getElementById("showFinal").onclick = function(){
+    var bad = [];
     wb.querySelectorAll("input").forEach(function(inp){
-      var i = +inp.dataset.i, max = Math.max(S.teams[i].score, 0);
-      cur.wagers[i] = Math.min(Math.max(parseInt(inp.value, 10) || 0, 0), max);
+      var i = +inp.dataset.i, max = Math.max(before(i), 0), w = parseInt(inp.value, 10) || 0;
+      if (w < 0 || w > max) bad.push(esc(S.teams[i].name) + " can bet $0 to $" + max);
     });
-    wb.innerHTML = "<p class=\"hint\" style=\"text-align:center;font-size:16px\">Wagers: " + S.teams.map(function(t, i){ return esc(t.name) + " $" + cur.wagers[i]; }).join(" · ") + "</p>";
+    if (bad.length){ document.getElementById("wagerErr").innerHTML = bad.join(". ") + "."; return; }
+    wb.querySelectorAll("input").forEach(function(inp){
+      var i = +inp.dataset.i, w = parseInt(inp.value, 10) || 0, k = "final:" + i, a = S.awards[k] || 0;
+      S.final.wagers[i] = w;
+      var sg = a > 0 ? 1 : a < 0 ? -1 : (S.awards[k + "#z"] || 0);
+      if (sg){ S.teams[i].score += sg * w - a; S.awards[k] = sg * w; } // re-apply a mark already given with the new wager
+    });
+    S.teams.forEach(function(t, i){ if (S.final.wagers[i] == null) S.final.wagers[i] = 0; });
+    save(); renderTeams();
+    wb.innerHTML = "<p class=\"hint\" style=\"text-align:center;font-size:16px\">Wagers: " + S.teams.map(function(t, i){ return esc(t.name) + " $" + S.final.wagers[i]; }).join(" · ") + "</p>";
     document.getElementById("qtext").textContent = FINAL.q;
     document.getElementById("qcode").innerHTML = "<pre class=\"code long\">" + highlight(FINAL.code) + "</pre>";
     answerEl.innerHTML = "<span class=\"lbl\">ANSWER</span>" + esc(FINAL.a);
