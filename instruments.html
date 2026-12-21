@@ -282,12 +282,12 @@ footer p{margin:.25rem 0}
       </div>
       <p class="clean" id="cleanLine" hidden>No misses this round.</p>
       <div class="actions"><button type="button" class="primary" id="againBtn">Play again</button><a class="home-link" href="./" data-home>All trivia games</a></div>
-      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">X</span> to reset.</p>
+      <p class="hint">or press <span class="kbd">Space</span>. Press <span class="kbd">Esc</span> to reset.</p>
     </section>
   </main>
 
   <footer>
-    <p>Click or tap a choice, or press <span class="kbd">A</span>–<span class="kbd">D</span> or <span class="kbd">W</span> <span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">P</span>. <span class="kbd">X</span> resets.</p>
+    <p>Click or tap a choice, or press <span class="kbd">A</span>–<span class="kbd">D</span> or <span class="kbd">W</span> <span class="kbd">B</span> <span class="kbd">S</span> <span class="kbd">P</span>. <span class="kbd">Esc</span> resets.</p>
   </footer>
 </div>
 
@@ -797,7 +797,7 @@ var InstGen = (function(){
       if (idx < 0) idx = "abcd".indexOf(k.toLowerCase());
       if (idx < 0) idx = "wbsp".indexOf(k.toLowerCase());
       if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
-      else if (k === "x" || k === "X" || k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === "Escape") { e.preventDefault(); reset(); }
       else if (k === " " || k === "Enter") { e.preventDefault(); }
       return;
     }
@@ -805,7 +805,7 @@ var InstGen = (function(){
       e.preventDefault();
       if (state === "over" && performance.now() - overAt < 800) return;
       start();
-    } else if (k === "x" || k === "X" || k === "Escape") {
+    } else if (k === "Escape") {
       e.preventDefault(); reset();
     }
   });
