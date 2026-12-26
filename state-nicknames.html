@@ -281,6 +281,7 @@ footer p{margin:.25rem 0}
   </footer>
 </div>
 
+<script src="quit-confirm.js?v=1"></script>
 <script src="scores-config.js"></script>
 <script>
 // a "+1" that floats up beside the score when an answer is right
@@ -723,7 +724,7 @@ var GeoGen = (function(){
       var idx = "123456".indexOf(k);
       if (idx < 0) idx = "abcdef".indexOf(k.toLowerCase());
       if (k.length === 1 && idx >= 0) { e.preventDefault(); choose(idx); }
-      else if (k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === "Escape") { e.preventDefault(); askQuit(reset, function(){ return state === "playing"; }); }
       else if (k === " " || k === "Enter") { e.preventDefault(); }
       return;
     }

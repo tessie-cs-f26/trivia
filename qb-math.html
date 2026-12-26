@@ -235,6 +235,7 @@ body.playing .stage{min-height:0; padding:.8rem 0}
   </footer>
 </div>
 
+<script src="quit-confirm.js?v=1"></script>
 <script src="scores-config.js"></script>
 <script>
 (function(){
@@ -965,7 +966,7 @@ body.playing .stage{min-height:0; padding:.8rem 0}
       if (/^[0-9]$/.test(k) || k === "/" || k === "." || k === "-") { e.preventDefault(); key(k); }
       else if (k === "Backspace") { e.preventDefault(); back(); }
       else if (k === "Enter") { e.preventDefault(); submit(); }
-      else if (k === "Escape") { e.preventDefault(); reset(); }
+      else if (k === "Escape") { e.preventDefault(); askQuit(reset, function(){ return state === "playing"; }); }
       else if (k === " ") e.preventDefault();
       return;
     }
